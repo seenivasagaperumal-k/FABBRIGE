@@ -268,6 +268,59 @@
         
 
         <!-- =================================================
+             RECEIVED QUOTATIONS ON DASHBOARD
+        ================================================== -->
+
+        <section class="dashboard-section" id="receivedQuotationsSection">
+
+            <div class="section-header">
+                <div>
+                    <h2>📨 Received Quotations</h2>
+                    <p class="section-subtitle">Review incoming quotes and accept or reject them directly from your dashboard.</p>
+                </div>
+                <div class="section-header-actions">
+                    <div class="quote-filter-tabs" id="quoteFilterTabs">
+                        <button type="button" class="filter-tab active" data-filter="all">All</button>
+                        <button type="button" class="filter-tab" data-filter="waiting">Pending</button>
+                        <button type="button" class="filter-tab" data-filter="accepted">Accepted</button>
+                        <button type="button" class="filter-tab" data-filter="rejected">Rejected</button>
+                    </div>
+                    <a href="received-quotations.html" class="view-all-link">Manage All &rarr;</a>
+                </div>
+            </div>
+
+            <div id="dashboardQuotationsList" class="dashboard-quotations-grid">
+                <div class="dashboard-empty-state">Loading received quotations...</div>
+            </div>
+
+        </section>
+
+        <!-- =================================================
+             LATEST NOTIFICATIONS ON DASHBOARD
+        ================================================== -->
+
+        <section class="dashboard-section" id="dashboardNotificationsSection">
+
+            <div class="section-header">
+                <div class="notif-header-title">
+                    <h2>🔔 Latest Notifications</h2>
+                    <span id="dashboardUnreadBadge" class="unread-pill" style="display:none;">0 unread</span>
+                </div>
+                <div class="section-header-actions">
+                    <button type="button" id="dashboardMarkAllReadBtn" class="mark-read-link-btn" style="display:none;">
+                        ✓ Mark All Read
+                    </button>
+                    <a href="notifications.html" class="view-all-link">View All Notifications &rarr;</a>
+                </div>
+            </div>
+
+            <div id="dashboardNotificationsList" class="dashboard-notifications-list">
+                <div class="dashboard-empty-state">Loading notifications...</div>
+            </div>
+
+        </section>
+
+        <!-- =================================================
              RECENT ACTIVITY
         ================================================== -->
 

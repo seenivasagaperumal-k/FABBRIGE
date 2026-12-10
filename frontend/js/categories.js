@@ -145,6 +145,22 @@ export const MANUFACTURING_CATEGORIES = [
         ]
     },
     {
+        id: "textile-fabric",
+        name: "Textile / Fabric",
+        icon: "🧵",
+        image: "assets/categories/textile-fabric.svg",
+        description: "Fabric manufacturing, weaving, knitting, dyeing, technical textiles, and apparel production",
+        aliases: ["Textile / Fabric", "Textile", "Fabric", "Textile & Fabric", "Fabric Manufacturing"],
+        subcategories: [
+            "Fabric Manufacturing",
+            "Custom Weaving & Knitting",
+            "Dyeing & Finishing",
+            "Technical Textiles",
+            "Garment & Apparel Production",
+            "Other Textile / Fabric"
+        ]
+    },
+    {
         id: "other-manufacturing",
         name: "Other Manufacturing",
         icon: "🏭",
@@ -223,4 +239,113 @@ export function getCategoryIcon(categoryName) {
 export function getCategoryImage(categoryName) {
     const cat = getCategoryByNameOrAlias(categoryName);
     return cat && cat.image ? cat.image : "assets/categories/other-manufacturing.svg";
+}
+
+/**
+ * Extract registered specializations explicitly stored on a company user document.
+ * Does NOT guess categories from unrelated fields if none are registered.
+ */
+export function extractSpecializations(userData) {
+    if (!userData || typeof userData !== "object") return [];
+
+    const rawValues = [];
+    const pushValue = (val) => {
+        if (Array.isArray(val)) {
+            val.forEach(pushValue);
+        } else if (typeof val === "string") {
+            val.split(",").forEach((part) => {
+                const trimmed = part.trim();
+                if (trimmed) rawValues.push(trimmed);
+            });
+        }
+    };
+
+    pushValue(userData.specializations);
+    pushValue(userData.specialization);
+    pushValue(userData.registeredSpecializations);
+    pushValue(userData.categories);
+
+    const seen = new Set();
+    const result = [];
+    rawValues.forEach((item) => {
+        const canonical = getCanonicalCategoryName(item);
+        const key = canonical.toLowerCase();
+        if (!seen.has(key)) {
+            seen.add(key);
+            result.push(canonical);
+        }
+    });
+
+    return result;
+}
+
+/**
+ * Determine whether a Firestore user document represents an approved, active company.
+ * Excludes customers, admins, pending, rejected, suspended, or inactive accounts.
+ */
+export function isApprovedActiveCompany(userData) {
+    if (!userData || typeof userData !== "object") return false;
+
+    const userType = String(userData.userType || "").trim().toLowerCase();
+    const role = String(userData.role || "").trim().toLowerCase();
+
+    if (role === "admin" || userType === "admin") return false;
+
+    const isCompanyRole =
+        userType === "company" ||
+        userType === "manufacturer" ||
+        role === "company" ||
+        role === "manufacturer" ||
+        role === "service provider";
+
+    if (!isCompanyRole) return false;
+
+    if (
+        userData.suspended === true ||
+        userData.isSuspended === true ||
+        userData.active === false ||
+        userData.isActive === false
+    ) {
+        return false;
+    }
+
+    const status = String(userData.status || "").trim().toLowerCase();
+    if (
+        status === "pending" ||
+        status === "rejected" ||
+        status === "suspended" ||
+        status === "inactive" ||
+        status === "disabled" ||
+        status === ""
+    ) {
+        return false;
+    }
+
+    if (status === "approved") {
+        return userData.verified === true;
+    }
+
+    if (status === "active") {
+        return userData.verified !== false;
+    }
+
+    return false;
+}
+
+/**
+ * Check if a company's registered specializations match a requirement category.
+ * Returns false if the company has no registered specializations.
+ */
+export function companyMatchesCategory(userData, requirementCategory) {
+    if (!requirementCategory || typeof requirementCategory !== "string") return false;
+    const cleanReqCategory = requirementCategory.trim();
+    if (!cleanReqCategory || cleanReqCategory.toLowerCase() === "all") return false;
+
+    const specializations = extractSpecializations(userData);
+    if (specializations.length === 0) return false;
+
+    return specializations.some((spec) => {
+        if (!spec || spec.toLowerCase() === "all") return false;
+        return matchCategory(cleanReqCategory, spec);
+    });
 }

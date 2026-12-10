@@ -56,17 +56,30 @@ document.addEventListener("DOMContentLoaded", () => {
     // Attach mobile menu events
     setupMobileMenu();
 
-    // Globally update user name in navigation if available
+    // Globally update user name and unread notification count in navigation if available
     const userNameEl = document.getElementById("userName");
-    if (userNameEl) {
+    const navNotificationCountEl = document.getElementById("notificationCount");
+    if (userNameEl || navNotificationCountEl) {
         onAuthStateChanged(auth, async (user) => {
             if (user) {
                 try {
-                    const { doc, getDoc } = await import("https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js");
-                    const userDoc = await getDoc(doc(db, "users", user.uid));
-                    if (userDoc.exists()) {
-                        const data = userDoc.data();
-                        userNameEl.textContent = data.ownerName || data.companyName || data.name || data.username || "User";
+                    const { doc, getDoc, collection, query, where, getDocs } = await import("https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js");
+                    if (userNameEl) {
+                        const userDoc = await getDoc(doc(db, "users", user.uid));
+                        if (userDoc.exists()) {
+                            const data = userDoc.data();
+                            userNameEl.textContent = data.ownerName || data.companyName || data.name || data.username || "User";
+                        }
+                    }
+                    if (navNotificationCountEl) {
+                        const notifSnap = await getDocs(
+                            query(collection(db, "notifications"), where("userId", "==", user.uid))
+                        );
+                        let unread = 0;
+                        notifSnap.forEach((nDoc) => {
+                            if (nDoc.data().read !== true) unread++;
+                        });
+                        navNotificationCountEl.textContent = unread;
                     }
                 } catch (e) { console.error(e); }
             }

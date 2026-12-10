@@ -15,11 +15,14 @@ import {
     where,
     getDocs,
     doc,
-    getDoc,
-    updateDoc,
-    addDoc,
-    serverTimestamp
+    getDoc
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
+
+import {
+    acceptQuotation,
+    rejectQuotation,
+    getTimestampMs
+} from "./quotation-service.js";
 
 
 // =====================================================
@@ -141,11 +144,25 @@ async function loadQuotations(userId) {
         }
 
 
+        const sortedDocs = [...snapshot.docs].sort(
+            (a, b) => getTimestampMs(b.data().createdAt) - getTimestampMs(a.data().createdAt)
+        );
+
+        const acceptedRequirements = new Set();
+        sortedDocs.forEach((d) => {
+            const dData = d.data();
+            const dStatus = String(dData.status || "").trim().toLowerCase();
+            if (dStatus === "accepted" && dData.requirementId) {
+                acceptedRequirements.add(dData.requirementId);
+            }
+        });
+
+
         // =================================================
         // LOOP QUOTATIONS
         // =================================================
 
-        snapshot.forEach(
+        sortedDocs.forEach(
             (quotationDoc) => {
 
                 const data =
@@ -166,6 +183,10 @@ async function loadQuotations(userId) {
                         .toString()
                         .trim()
                         .toLowerCase();
+
+                const isRequirementLocked =
+                    Boolean(data.requirementId && acceptedRequirements.has(data.requirementId)) &&
+                    normalizedStatus !== "accepted";
 
 
                 // =================================================
@@ -189,6 +210,7 @@ async function loadQuotations(userId) {
 
                         <button
                             class="accept"
+                            ${isRequirementLocked ? 'disabled title="Another quotation has already been accepted for this requirement."' : ""}
                             onclick="
                                 updateQuotationStatus(
                                     '${quotationDoc.id}',
@@ -469,290 +491,28 @@ async function (
 
     try {
 
-        console.log(
-            "Updating quotation:",
-            quotationId,
-            newStatus
-        );
-
-
-        // =================================================
-        // CONFIRM ACTION
-        // =================================================
-
         const confirmAction =
             confirm(
-                "Are you sure you want to " +
-                newStatus.toLowerCase() +
-                " this quotation?"
+                newStatus === "Accepted"
+                    ? "Accept this quotation? This will confirm the order and start manufacturing tracking."
+                    : "Are you sure you want to reject this quotation?"
             );
-
 
         if (!confirmAction) {
-
             return;
-
         }
-
-
-        // =================================================
-        // GET QUOTATION
-        // =================================================
-
-        const quotationRef =
-            doc(
-                db,
-                "quotations",
-                quotationId
-            );
-
-
-        const quotationSnap =
-            await getDoc(
-                quotationRef
-            );
-
-
-        if (
-            !quotationSnap.exists()
-        ) {
-
-            alert(
-                "Quotation not found!"
-            );
-
-            return;
-
-        }
-
-
-        const quotationData =
-            quotationSnap.data();
-
-
-        // =================================================
-        // REQUIREMENT ID
-        // =================================================
-
-        const requirementId =
-            quotationData.requirementId;
-
-
-        if (!requirementId) {
-
-            alert(
-                "Requirement ID is missing from this quotation!"
-            );
-
-            return;
-
-        }
-
-
-        // =================================================
-        // UPDATE QUOTATION STATUS
-        // =================================================
-
-        const updateData = {
-            status: newStatus,
-            updatedAt: serverTimestamp()
-        };
 
         if (newStatus === "Accepted") {
-            updateData.manufacturingStage = "Order Confirmed";
-            updateData.manufacturingStagesCompleted = ["Order Confirmed"];
-            updateData.manufacturingNotes = "Order confirmed. Manufacturing process initialized.";
-            updateData.manufacturingUpdatedAt = serverTimestamp();
-            updateData.manufacturingHistory = [
-                {
-                    stage: "Order Confirmed",
-                    note: "Order confirmed by customer.",
-                    timestamp: new Date().toISOString()
-                }
-            ];
+            await acceptQuotation(quotationId, auth.currentUser);
+        } else {
+            await rejectQuotation(quotationId, auth.currentUser);
         }
-
-        await updateDoc(
-            quotationRef,
-            updateData
-        );
-
-
-        console.log(
-            "Quotation status updated:",
-            newStatus
-        );
-
-
-        // =================================================
-        // GET REQUIREMENT
-        // =================================================
-
-        const requirementRef =
-            doc(
-                db,
-                "requirements",
-                requirementId
-            );
-
-
-        const requirementSnap =
-            await getDoc(
-                requirementRef
-            );
-
-
-        // =================================================
-        // UPDATE REQUIREMENT
-        // =================================================
-
-        if (
-            requirementSnap.exists()
-        ) {
-
-            await updateDoc(
-                requirementRef,
-                {
-
-                    status:
-                        newStatus,
-
-                    updatedAt:
-                        serverTimestamp()
-
-                }
-            );
-
-        }
-
-
-        // =================================================
-        // MANUFACTURER ID
-        // =================================================
-
-        const manufacturerId =
-            quotationData.manufacturerId;
-
-
-        // =================================================
-        // SEND NOTIFICATION
-        // =================================================
-
-        if (manufacturerId) {
-
-            let title =
-                "";
-
-            let message =
-                "";
-
-            let type =
-                "";
-
-
-            // =================================================
-            // ACCEPTED
-            // =================================================
-
-            if (
-                newStatus === "Accepted"
-            ) {
-
-                title =
-                    "Quotation Accepted";
-
-
-                message =
-                    "Your quotation for \"" +
-                    (
-                        quotationData.requirementTitle ||
-                        "the requirement"
-                    ) +
-                    "\" has been accepted.";
-
-
-                type =
-                    "quotation_accepted";
-
-            }
-
-
-            // =================================================
-            // REJECTED
-            // =================================================
-
-            else {
-
-                title =
-                    "Quotation Rejected";
-
-
-                message =
-                    "Your quotation for \"" +
-                    (
-                        quotationData.requirementTitle ||
-                        "the requirement"
-                    ) +
-                    "\" has been rejected.";
-
-
-                type =
-                    "quotation_rejected";
-
-            }
-
-
-            await addDoc(
-                collection(
-                    db,
-                    "notifications"
-                ),
-                {
-
-                    userId:
-                        manufacturerId,
-
-                    quotationId:
-                        quotationId,
-
-                    requirementId:
-                        requirementId,
-
-                    type:
-                        type,
-
-                    title:
-                        title,
-
-                    message:
-                        message,
-
-                    read:
-                        false,
-
-                    createdAt:
-                        serverTimestamp()
-
-                }
-            );
-
-        }
-
-
-        // =================================================
-        // SUCCESS MESSAGE
-        // =================================================
 
         alert(
             "Quotation " +
             newStatus +
             " successfully!"
         );
-
-
-        // =================================================
-        // RELOAD PAGE
-        // =================================================
 
         await loadQuotations(
             auth.currentUser.uid
@@ -766,7 +526,6 @@ async function (
             "Quotation update error:",
             error
         );
-
 
         alert(
             "Update failed:\n\n" +

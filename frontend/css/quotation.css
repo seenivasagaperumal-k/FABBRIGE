@@ -137,9 +137,15 @@ button {
     background: var(--fb-success);
 }
 
-.accept:hover {
+.accept:hover:not(:disabled) {
     background: var(--fb-success-dark);
     transform: translateY(-1px);
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none !important;
 }
 
 .reject {

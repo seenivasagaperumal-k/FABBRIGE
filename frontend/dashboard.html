@@ -149,6 +149,39 @@
         
 
         <!-- =================
+             SPECIALIZATION PROMPT (ONLY SHOWN IF NO SPECIALIZATION SET)
+        ================== -->
+        <div id="specializationNotice" class="specialization-notice" style="display: none;">
+            <div>
+                <strong>🎯 Set Your Manufacturing Specializations</strong>
+                <p>Add your company's specializations in your profile to automatically receive alerts when matching customer requirements are posted.</p>
+            </div>
+            <a href="profile.html" class="quick-action-btn primary-action">Update Profile &rarr;</a>
+        </div>
+
+        <!-- =================
+             MATCHING REQUIREMENT ALERTS & LATEST NOTIFICATIONS
+        ================== -->
+        <section class="dashboard-notif-section" id="companyNotificationsSection">
+            <div class="section-header">
+                <div class="notif-header-title">
+                    <h2>🔔 Notifications &amp; Matching Requirement Alerts</h2>
+                    <span id="companyUnreadBadge" class="unread-pill" style="display: none;">0 unread</span>
+                </div>
+                <div class="section-header-actions">
+                    <button type="button" id="companyMarkAllReadBtn" class="mark-read-link-btn" style="display: none;">
+                        ✓ Mark All Read
+                    </button>
+                    <a href="notifications.html" class="view-all-link">View All Notifications &rarr;</a>
+                </div>
+            </div>
+
+            <div id="companyNotificationsList" class="dashboard-notifications-list">
+                <div class="dashboard-empty-state">Loading notifications...</div>
+            </div>
+        </section>
+
+        <!-- =================
              RECENT ACTIVITY
         ================== -->
 

@@ -14,6 +14,12 @@ import {
     updateDoc
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
 
+import {
+    MANUFACTURING_CATEGORIES,
+    extractSpecializations,
+    matchCategory
+} from "./categories.js";
+
 
 // ==================================================
 // HTML ELEMENTS
@@ -43,8 +49,29 @@ const about =
 const role =
     document.getElementById("role");
 
+const specializationSection =
+    document.getElementById("specializationSection");
+
+const profileSpecializations =
+    document.getElementById("profileSpecializations");
+
 const profileForm =
     document.getElementById("profileForm");
+
+function renderSpecializationCheckboxes(selectedSpecs = []) {
+    if (!profileSpecializations) return;
+    profileSpecializations.innerHTML = "";
+    MANUFACTURING_CATEGORIES.forEach((cat) => {
+        const isChecked = selectedSpecs.some((spec) => matchCategory(spec, cat.name));
+        const label = document.createElement("label");
+        label.className = "spec-option";
+        label.innerHTML = `
+            <input type="checkbox" name="profileSpecializations" value="${cat.name}" ${isChecked ? "checked" : ""}>
+            <span>${cat.icon} ${cat.name}</span>
+        `;
+        profileSpecializations.appendChild(label);
+    });
+}
 
 const updateProfile =
     document.getElementById("updateProfile");
@@ -95,7 +122,7 @@ function getDisplayAccountType(data) {
     // NEW USER TYPE
     // ------------------------------------------
 
-    if (userType === "company") {
+    if (userType === "company" || userType === "manufacturer") {
 
         return "Company";
 
@@ -270,6 +297,15 @@ async function loadProfile(user) {
         accountType.textContent =
             displayAccountType;
 
+        if (specializationSection) {
+            if (displayAccountType === "Company") {
+                specializationSection.style.display = "flex";
+                renderSpecializationCheckboxes(extractSpecializations(data));
+            } else {
+                specializationSection.style.display = "none";
+            }
+        }
+
 
         console.log(
             "Detected Account Type:",
@@ -426,11 +462,12 @@ profileForm.addEventListener(
             // --------------------------------------------------
 
             if (
-                existingUserType === "company"
+                existingUserType === "company" ||
+                existingUserType === "manufacturer"
             ) {
 
                 existingRole =
-                    "Company";
+                    existingUserType === "manufacturer" ? "Manufacturer" : "Company";
 
             }
 
@@ -526,6 +563,14 @@ profileForm.addEventListener(
                 updateData.role =
                     existingRole;
 
+            }
+
+            if (displayAccountType === "Company" && profileSpecializations) {
+                const selectedSpecs = Array.from(
+                    profileSpecializations.querySelectorAll('input[name="profileSpecializations"]:checked')
+                ).map((el) => el.value);
+                updateData.specializations = selectedSpecs;
+                updateData.specialization = selectedSpecs.join(", ");
             }
 
 

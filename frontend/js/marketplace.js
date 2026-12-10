@@ -137,6 +137,15 @@ async function loadRequirements() {
 
         // Apply filters & render
         applyFiltersAndRender();
+
+        // Deep-link support: open requirement modal if ?requirementId=... is passed
+        const targetReqId = new URLSearchParams(window.location.search).get("requirementId");
+        if (targetReqId) {
+            const targetReq = allRequirements.find((r) => r.id === targetReqId);
+            if (targetReq) {
+                showDetails(targetReq);
+            }
+        }
     } catch (error) {
         console.error("Error loading requirements:", error);
         if (companyGrid) {

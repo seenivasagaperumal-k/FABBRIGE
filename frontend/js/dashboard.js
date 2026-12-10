@@ -18,6 +18,17 @@ import {
     where
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
 
+import { extractSpecializations } from "./categories.js";
+import {
+    fetchUserNotifications,
+    markNotificationAsRead,
+    markAllNotificationsAsRead,
+    getNotificationIcon,
+    formatNotificationDate,
+    getNotificationActions,
+    navigateAndMarkNotificationRead
+} from "./notification-service.js";
+
 
 // ======================================================
 // HTML ELEMENTS
@@ -47,8 +58,22 @@ const recentActivityElement =
 const notificationCountElement =
     document.getElementById("notificationCount");
 
+const companyNotificationsList =
+    document.getElementById("companyNotificationsList");
+
+const companyUnreadBadge =
+    document.getElementById("companyUnreadBadge");
+
+const companyMarkAllReadBtn =
+    document.getElementById("companyMarkAllReadBtn");
+
+const specializationNotice =
+    document.getElementById("specializationNotice");
+
 const logoutBtn =
     document.getElementById("logoutBtn");
+
+let currentCompanyUser = null;
 
 
 // ======================================================
@@ -83,6 +108,8 @@ onAuthStateChanged(
             "Logged in:",
             user.uid
         );
+
+        currentCompanyUser = user;
 
 
         try {
@@ -166,6 +193,11 @@ async function loadUserProfile(userId) {
             welcomeNameElement.textContent =
                 displayName;
 
+        }
+
+        if (specializationNotice) {
+            const specs = extractSpecializations(data);
+            specializationNotice.style.display = specs.length === 0 ? "flex" : "none";
         }
 
     }
@@ -331,58 +363,33 @@ async function loadDashboardCounts(userId) {
 
 
 // ======================================================
-// NOTIFICATION COUNT
+// NOTIFICATION COUNT & DASHBOARD FEED
 // ======================================================
 
 async function loadNotificationCount(userId) {
 
     try {
 
-        const snapshot =
-            await getDocs(
-                query(
-                    collection(
-                        db,
-                        "notifications"
-                    ),
-                    where(
-                        "userId",
-                        "==",
-                        userId
-                    )
-                )
-            );
-
-
-        let unread = 0;
-
-
-        snapshot.forEach(
-            (notificationDoc) => {
-
-                const data =
-                    notificationDoc.data();
-
-
-                if (
-                    data.read === false ||
-                    data.read === undefined
-                ) {
-
-                    unread++;
-
-                }
-
-            }
-        );
-
+        const { notifications, unreadCount } = await fetchUserNotifications(userId, 6);
 
         if (notificationCountElement) {
-
-            notificationCountElement.textContent =
-                unread;
-
+            notificationCountElement.textContent = unreadCount;
         }
+
+        if (companyUnreadBadge) {
+            if (unreadCount > 0) {
+                companyUnreadBadge.textContent = `${unreadCount} unread`;
+                companyUnreadBadge.style.display = "inline-flex";
+            } else {
+                companyUnreadBadge.style.display = "none";
+            }
+        }
+
+        if (companyMarkAllReadBtn) {
+            companyMarkAllReadBtn.style.display = unreadCount > 0 ? "inline-flex" : "none";
+        }
+
+        renderCompanyNotifications(notifications);
 
     }
 
@@ -393,8 +400,125 @@ async function loadNotificationCount(userId) {
             error
         );
 
+        if (companyNotificationsList) {
+            companyNotificationsList.innerHTML = `
+                <div class="dashboard-empty-state">
+                    Unable to load notifications right now.
+                </div>
+            `;
+        }
+
     }
 
+}
+
+function renderCompanyNotifications(notifications) {
+    if (!companyNotificationsList) return;
+
+    if (!notifications || notifications.length === 0) {
+        companyNotificationsList.innerHTML = `
+            <div class="dashboard-empty-state">
+                No notifications yet. Matching customer requirements and quotation updates will appear here automatically.
+            </div>
+        `;
+        return;
+    }
+
+    companyNotificationsList.innerHTML = "";
+
+    notifications.forEach((notif) => {
+        const isRead = notif.read === true;
+        const isMatchingAlert = notif.type === "matching_requirement";
+        const icon = getNotificationIcon(notif.type);
+        const dateText = formatNotificationDate(notif.createdAt);
+        const actions = getNotificationActions(notif);
+
+        const item = document.createElement("div");
+        item.className = `dash-notif-item ${isRead ? "" : "unread"} ${isMatchingAlert ? "matching-alert" : ""}`;
+
+        item.innerHTML = `
+            <div class="dash-notif-icon">${icon}</div>
+            <div class="dash-notif-body">
+                <div class="dash-notif-top">
+                    <h4 class="dash-notif-title">
+                        <span>${escapeHTML(notif.title || "Notification")}</span>
+                        ${notif.requirementCategory ? `
+                            <span class="match-category-tag">${escapeHTML(notif.requirementCategory)}</span>
+                        ` : ""}
+                    </h4>
+                    <span class="dash-notif-time">${escapeHTML(dateText)}</span>
+                </div>
+                <p class="dash-notif-msg">${escapeHTML(notif.message || "You have a new update.")}</p>
+                <div class="dash-notif-actions">
+                    ${actions.primaryUrl ? `
+                        <a
+                            href="${escapeHTML(actions.primaryUrl)}"
+                            class="notif-action-btn primary"
+                            data-notif-open="${escapeHTML(notif.id)}"
+                        >
+                            ${escapeHTML(actions.primaryLabel)}
+                        </a>
+                    ` : ""}
+                    ${actions.secondaryUrl ? `
+                        <a
+                            href="${escapeHTML(actions.secondaryUrl)}"
+                            class="notif-action-btn accent"
+                            data-notif-open="${escapeHTML(notif.id)}"
+                        >
+                            ${escapeHTML(actions.secondaryLabel)}
+                        </a>
+                    ` : ""}
+                    ${!isRead ? `
+                        <button
+                            type="button"
+                            class="notif-action-btn secondary"
+                            data-notif-read="${escapeHTML(notif.id)}"
+                        >
+                            ✓ Mark as Read
+                        </button>
+                    ` : `
+                        <span class="notif-read-tag">✓ Read</span>
+                    `}
+                </div>
+            </div>
+        `;
+
+        companyNotificationsList.appendChild(item);
+    });
+}
+
+if (companyNotificationsList) {
+    companyNotificationsList.addEventListener("click", async (event) => {
+        const readBtn = event.target.closest("[data-notif-read]");
+        if (readBtn) {
+            const notifId = readBtn.dataset.notifRead;
+            try {
+                await markNotificationAsRead(notifId);
+                if (currentCompanyUser) await loadNotificationCount(currentCompanyUser.uid);
+            } catch (err) {
+                console.error("Failed to mark notification read:", err);
+            }
+            return;
+        }
+
+        const openLink = event.target.closest("[data-notif-open]");
+        if (openLink) {
+            const notifId = openLink.dataset.notifOpen;
+            await navigateAndMarkNotificationRead(event, openLink, notifId);
+        }
+    });
+}
+
+if (companyMarkAllReadBtn) {
+    companyMarkAllReadBtn.addEventListener("click", async () => {
+        if (!currentCompanyUser) return;
+        try {
+            await markAllNotificationsAsRead(currentCompanyUser.uid);
+            await loadNotificationCount(currentCompanyUser.uid);
+        } catch (err) {
+            console.error("Mark all read error:", err);
+        }
+    });
 }
 
 

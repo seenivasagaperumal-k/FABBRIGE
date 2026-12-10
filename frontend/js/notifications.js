@@ -5,14 +5,19 @@ import {
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
 
 import {
-    collection,
-    query,
-    where,
-    getDocs,
     doc,
-    updateDoc,
     deleteDoc
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
+
+import {
+    fetchUserNotifications,
+    markNotificationAsRead,
+    markAllNotificationsAsRead,
+    getNotificationIcon,
+    formatNotificationDate,
+    getNotificationActions,
+    navigateAndMarkNotificationRead
+} from "./notification-service.js";
 
 
 // ==========================================
@@ -27,6 +32,9 @@ const noNotifications =
 
 const markAllBtn =
     document.getElementById("markAllBtn");
+
+const notificationCountElement =
+    document.getElementById("notificationCount");
 
 
 // ==========================================
@@ -62,28 +70,11 @@ async function loadNotifications(userId) {
 
     try {
 
-        const notificationQuery =
-            query(
+        const { notifications, unreadCount } = await fetchUserNotifications(userId);
 
-                collection(
-                    db,
-                    "notifications"
-                ),
-
-                where(
-                    "userId",
-                    "==",
-                    userId
-                )
-
-            );
-
-
-        const snapshot =
-            await getDocs(
-                notificationQuery
-            );
-
+        if (notificationCountElement) {
+            notificationCountElement.textContent = unreadCount;
+        }
 
         notificationList.innerHTML = "";
 
@@ -92,13 +83,13 @@ async function loadNotifications(userId) {
         // NO NOTIFICATIONS
         // ==================================
 
-        if (snapshot.empty) {
+        if (notifications.length === 0) {
 
             notificationList.style.display =
                 "none";
 
             noNotifications.style.display =
-                "block";
+                "flex";
 
             return;
 
@@ -106,7 +97,7 @@ async function loadNotifications(userId) {
 
 
         notificationList.style.display =
-            "block";
+            "flex";
 
         noNotifications.style.display =
             "none";
@@ -116,206 +107,101 @@ async function loadNotifications(userId) {
         // DISPLAY
         // ==================================
 
-        snapshot.forEach(
-            (notificationDoc) => {
-
-                const data =
-                    notificationDoc.data();
-
-
-                const notificationId =
-                    notificationDoc.id;
-
-
-                const isRead =
-                    data.read === true;
-
-
-                // ==================================
-                // ICON
-                // ==================================
-
-                let icon = "🔔";
-
-
-                if (
-                    data.type ===
-                    "quotation_accepted"
-                ) {
-
-                    icon = "✅";
-
-                }
-
-
-                else if (
-                    data.type ===
-                    "quotation_rejected"
-                ) {
-
-                    icon = "❌";
-
-                }
-
-                else if (
-                    data.type ===
-                    "manufacturing_update" ||
-                    data.type ===
-                    "manufacturing_progress"
-                ) {
-
-                    icon = "🏭";
-
-                }
-
-
-                // ==================================
-                // DATE
-                // ==================================
-
-                let dateText =
-                    "Just now";
-
-
-                if (
-                    data.createdAt &&
-                    data.createdAt.toDate
-                ) {
-
-                    dateText =
-                        data.createdAt
-                            .toDate()
-                            .toLocaleString();
-
-                }
-
-
-                // ==================================
-                // CARD
-                // ==================================
-
-                const card =
-                    document.createElement(
-                        "div"
-                    );
-
-
-                card.className =
-                    "notification-card";
-
-
-                if (!isRead) {
-
-                    card.classList.add(
-                        "unread"
-                    );
-
-                }
-
-
-                card.innerHTML = `
-
-                    <div class="icon">
-
-                        ${icon}
-
-                    </div>
-
-
-                    <div class="content">
-
-                        <h3>
-
-                            ${
-                                data.title ||
-                                "Notification"
-                            }
-
-                        </h3>
-
-
-                        <p>
-
-                            ${
-                                data.message ||
-                                "You have a new notification."
-                            }
-
-                        </p>
-
-
-                        <span>
-
-                            ${dateText}
-
-                        </span>
-
-
-                        <div class="notification-actions">
-
-                            ${
-                                !isRead
-
-                                ? `
-
-                                    <button
-                                        class="read-btn"
-                                        onclick="
-                                            markAsRead(
-                                                '${notificationId}'
-                                            )
-                                        "
-                                    >
-
-                                        ✓ Mark as Read
-
-                                    </button>
-
-                                `
-
-                                : `
-
-                                    <span
-                                        class="read-status"
-                                    >
-
-                                        ✓ Read
-
-                                    </span>
-
-                                `
-                            }
-
-
-                            <button
-                                class="delete-btn"
-                                onclick="
-                                    deleteNotification(
-                                        '${notificationId}'
-                                    )
-                                "
-                            >
-
-                                🗑 Delete
-
-                            </button>
-
-                        </div>
-
-                    </div>
-
-                `;
-
-
-                notificationList.appendChild(
-                    card
-                );
-
+        notifications.forEach((data) => {
+
+            const notificationId = data.id;
+            const isRead = data.read === true;
+            const icon = getNotificationIcon(data.type);
+            const dateText = formatNotificationDate(data.createdAt);
+            const actions = getNotificationActions(data);
+
+            const card = document.createElement("div");
+            card.className = "notification-card";
+
+            if (!isRead) {
+                card.classList.add("unread");
             }
-        );
+
+            card.innerHTML = `
+
+                <div class="icon">
+                    ${icon}
+                </div>
+
+                <div class="content">
+
+                    <h3>
+                        ${escapeHTML(data.title || "Notification")}
+                        ${data.requirementCategory ? `
+                            <span class="notif-category-pill">${escapeHTML(data.requirementCategory)}</span>
+                        ` : ""}
+                    </h3>
+
+                    <p>
+                        ${escapeHTML(data.message || "You have a new notification.")}
+                    </p>
+
+                    <span>
+                        ${escapeHTML(dateText)}
+                    </span>
+
+                    <div class="notification-actions">
+
+                        ${actions.primaryUrl ? `
+                            <a
+                                href="${escapeHTML(actions.primaryUrl)}"
+                                class="notif-link-btn"
+                                data-open-id="${escapeHTML(notificationId)}"
+                            >
+                                ${escapeHTML(actions.primaryLabel)}
+                            </a>
+                        ` : ""}
+
+                        ${actions.secondaryUrl ? `
+                            <a
+                                href="${escapeHTML(actions.secondaryUrl)}"
+                                class="notif-link-btn secondary-action"
+                                data-open-id="${escapeHTML(notificationId)}"
+                            >
+                                ${escapeHTML(actions.secondaryLabel)}
+                            </a>
+                        ` : ""}
+
+                        ${
+                            !isRead
+                            ? `
+                                <button
+                                    class="read-btn"
+                                    onclick="markAsRead('${escapeHTML(notificationId)}')"
+                                >
+                                    ✓ Mark as Read
+                                </button>
+                            `
+                            : `
+                                <span class="read-status">
+                                    ✓ Read
+                                </span>
+                            `
+                        }
+
+                        <button
+                            class="delete-btn"
+                            onclick="deleteNotification('${escapeHTML(notificationId)}')"
+                        >
+                            🗑 Delete
+                        </button>
+
+                    </div>
+
+                </div>
+
+            `;
+
+            notificationList.appendChild(card);
+
+        });
 
     }
-
 
     catch (error) {
 
@@ -323,7 +209,6 @@ async function loadNotifications(userId) {
             "Notification loading error:",
             error
         );
-
 
         notificationList.innerHTML = `
 
@@ -340,7 +225,7 @@ async function loadNotifications(userId) {
                     </h3>
 
                     <p>
-                        ${error.message}
+                        ${escapeHTML(error.message)}
                     </p>
 
                 </div>
@@ -351,6 +236,15 @@ async function loadNotifications(userId) {
 
     }
 
+}
+
+if (notificationList) {
+    notificationList.addEventListener("click", async (event) => {
+        const openLink = event.target.closest("[data-open-id]");
+        if (!openLink) return;
+        const notifId = openLink.dataset.openId;
+        await navigateAndMarkNotificationRead(event, openLink, notifId);
+    });
 }
 
 
@@ -365,27 +259,10 @@ async function (
 
     try {
 
-        const notificationRef =
-            doc(
-                db,
-                "notifications",
-                notificationId
-            );
-
-
-        await updateDoc(
-            notificationRef,
-            {
-
-                read: true
-
-            }
-        );
-
+        await markNotificationAsRead(notificationId);
 
         const user =
             auth.currentUser;
-
 
         if (user) {
 
@@ -397,14 +274,12 @@ async function (
 
     }
 
-
     catch (error) {
 
         console.error(
             "Mark as read error:",
             error
         );
-
 
         alert(
             "Unable to mark notification as read."
@@ -419,117 +294,48 @@ async function (
 // MARK ALL AS READ
 // ==========================================
 
-markAllBtn.addEventListener(
-    "click",
-    async () => {
+if (markAllBtn) {
+    markAllBtn.addEventListener(
+        "click",
+        async () => {
 
-        try {
+            try {
 
-            const user =
-                auth.currentUser;
+                const user =
+                    auth.currentUser;
 
+                if (!user) {
+                    return;
+                }
 
-            if (!user) {
+                await markAllNotificationsAsRead(user.uid);
 
-                return;
+                await loadNotifications(
+                    user.uid
+                );
+
+                alert(
+                    "All notifications marked as read."
+                );
 
             }
 
+            catch (error) {
 
-            const notificationQuery =
-                query(
-
-                    collection(
-                        db,
-                        "notifications"
-                    ),
-
-                    where(
-                        "userId",
-                        "==",
-                        user.uid
-                    )
-
+                console.error(
+                    "Mark all as read error:",
+                    error
                 );
 
-
-            const snapshot =
-                await getDocs(
-                    notificationQuery
+                alert(
+                    "Unable to mark all notifications as read."
                 );
 
-
-            const updatePromises = [];
-
-
-            snapshot.forEach(
-                (notificationDoc) => {
-
-                    const data =
-                        notificationDoc.data();
-
-
-                    if (
-                        data.read !== true
-                    ) {
-
-                        updatePromises.push(
-
-                            updateDoc(
-
-                                doc(
-                                    db,
-                                    "notifications",
-                                    notificationDoc.id
-                                ),
-
-                                {
-                                    read: true
-                                }
-
-                            )
-
-                        );
-
-                    }
-
-                }
-            );
-
-
-            await Promise.all(
-                updatePromises
-            );
-
-
-            await loadNotifications(
-                user.uid
-            );
-
-
-            alert(
-                "All notifications marked as read."
-            );
+            }
 
         }
-
-
-        catch (error) {
-
-            console.error(
-                "Mark all as read error:",
-                error
-            );
-
-
-            alert(
-                "Unable to mark all notifications as read."
-            );
-
-        }
-
-    }
-);
+    );
+}
 
 
 // ==========================================
@@ -548,28 +354,20 @@ async function (
                 "Delete this notification?"
             );
 
-
         if (!confirmDelete) {
-
             return;
-
         }
 
-
         await deleteDoc(
-
             doc(
                 db,
                 "notifications",
                 notificationId
             )
-
         );
-
 
         const user =
             auth.currentUser;
-
 
         if (user) {
 
@@ -581,14 +379,12 @@ async function (
 
     }
 
-
     catch (error) {
 
         console.error(
             "Delete notification error:",
             error
         );
-
 
         alert(
             "Unable to delete notification."
@@ -597,3 +393,13 @@ async function (
     }
 
 };
+
+function escapeHTML(value) {
+    if (value === null || value === undefined) return "";
+    return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}

@@ -8,6 +8,7 @@ import {
     where,
     getDocs
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
+import { extractSpecializations } from "./categories.js";
 
 
 // ==================================================
@@ -170,13 +171,14 @@ async function loadCompany() {
 
 
         // ==================================================
-        // COMPANY TYPE
+        // COMPANY TYPE / SPECIALIZATIONS
         // ==================================================
 
+        const companySpecs = extractSpecializations(data);
         companyType.textContent =
-            data.companyType ||
-            data.type ||
-            "Manufacturing";
+            companySpecs.length > 0
+                ? companySpecs.join(", ")
+                : (data.companyType || data.type || "Manufacturing");
 
 
         // ==================================================

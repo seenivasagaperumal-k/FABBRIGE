@@ -13,6 +13,8 @@ import {
     setDoc
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
 
+import { MANUFACTURING_CATEGORIES } from "./categories.js";
+
 
 // ==================================================
 // FORM
@@ -20,6 +22,39 @@ import {
 
 const form =
     document.getElementById("registerForm");
+
+const userTypeSelect =
+    document.getElementById("userType");
+
+const specializationGroup =
+    document.getElementById("specializationGroup");
+
+const specializationContainer =
+    document.getElementById("specializationCheckboxes");
+
+if (specializationContainer) {
+    MANUFACTURING_CATEGORIES.forEach((cat) => {
+        const label = document.createElement("label");
+        label.className = "spec-option";
+        label.innerHTML = `
+            <input type="checkbox" name="specializations" value="${cat.name}">
+            <span>${cat.icon} ${cat.name}</span>
+        `;
+        specializationContainer.appendChild(label);
+    });
+}
+
+function toggleSpecializationField() {
+    if (!userTypeSelect || !specializationGroup) return;
+    const val = (userTypeSelect.value || "").trim().toLowerCase();
+    const isCompany = val === "company" || val === "manufacturer";
+    specializationGroup.style.display = isCompany ? "flex" : "none";
+}
+
+if (userTypeSelect) {
+    userTypeSelect.addEventListener("change", toggleSpecializationField);
+    toggleSpecializationField();
+}
 
 
 // ==================================================
@@ -128,6 +163,19 @@ form.addEventListener(
 
         }
 
+
+        const isCompanySignup =
+            userType === "company" ||
+            userType === "manufacturer";
+
+        const selectedSpecializations = Array.from(
+            document.querySelectorAll('input[name="specializations"]:checked')
+        ).map((el) => el.value);
+
+        if (isCompanySignup && selectedSpecializations.length === 0) {
+            alert("Please select at least one manufacturing specialization for your company.");
+            return;
+        }
 
         try {
 
@@ -238,6 +286,16 @@ form.addEventListener(
 
                     about:
                         "",
+
+                    specializations:
+                        normalizedType === "manufacturer"
+                            ? selectedSpecializations
+                            : [],
+
+                    specialization:
+                        normalizedType === "manufacturer"
+                            ? selectedSpecializations.join(", ")
+                            : "",
 
 
                     // ------------------------------------------

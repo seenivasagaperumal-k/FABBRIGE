@@ -10,6 +10,7 @@ import {
     addDoc
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
 import { getSubcategoriesForCategory } from "./categories.js";
+import { notifyMatchingCompaniesForRequirement } from "./notification-service.js";
 
 const form = document.getElementById("requirementForm");
 const categorySelect = document.getElementById("category");
@@ -124,7 +125,18 @@ onAuthStateChanged(auth, (user) => {
                 createdAt: new Date().toISOString()
             };
 
-            await addDoc(collection(db, "requirements"), requirementPayload);
+            const docRef = await addDoc(collection(db, "requirements"), requirementPayload);
+
+            // Automatically notify approved, active companies with matching specializations
+            try {
+                await notifyMatchingCompaniesForRequirement({
+                    requirementId: docRef.id,
+                    requirementData: requirementPayload,
+                    posterUserId: user.uid
+                });
+            } catch (notifyErr) {
+                console.warn("Company matching notification warning:", notifyErr);
+            }
 
             alert("Requirement Posted Successfully!");
 
