@@ -4,6 +4,7 @@
 
 import { auth, db } from "./firebase.js";
 import { isSafeImageDataUrl, openImageLightbox } from "./image-base64.js";
+import { isCompanyAccount } from "./categories.js";
 
 import {
     onAuthStateChanged
@@ -86,6 +87,8 @@ const returnPage =
 
 let currentUser = null;
 
+let isCurrentUserCompany = false;
+
 let requirementData = null;
 
 let customerData = null;
@@ -111,6 +114,30 @@ onAuthStateChanged(
 
         currentUser =
             user;
+
+
+        // ------------------------------------------
+        // COMPANY-ONLY ACCESS CHECK
+        // ------------------------------------------
+
+        try {
+            const currentUserSnap = await getDoc(doc(db, "users", user.uid));
+            isCurrentUserCompany =
+                currentUserSnap.exists() && isCompanyAccount(currentUserSnap.data());
+        } catch (roleErr) {
+            console.error("Error verifying user role:", roleErr);
+            isCurrentUserCompany = false;
+        }
+
+        if (!isCurrentUserCompany) {
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.textContent = "Companies Only";
+            }
+            alert("Only registered companies can submit quotations. Customer accounts cannot submit quotations.");
+            window.location.replace("marketplace.html");
+            return;
+        }
 
 
         // ------------------------------------------
@@ -424,6 +451,12 @@ if (quotationForm) {
 
                     return;
 
+                }
+
+                if (!isCurrentUserCompany) {
+                    alert("Only registered companies can submit quotations.");
+                    window.location.replace("marketplace.html");
+                    return;
                 }
 
 

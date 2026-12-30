@@ -1,5 +1,6 @@
 import { auth, db } from "./firebase.js";
 import { isSafeImageDataUrl, openImageLightbox } from "./image-base64.js";
+import { isCompanyAccount } from "./categories.js";
 
 import {
     onAuthStateChanged
@@ -7,7 +8,7 @@ import {
 
 import {
     collection,
-    getDocs
+    getDocs, doc, getDoc
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
 
 
@@ -22,6 +23,8 @@ const searchBtn =
 
 
 let requirements = [];
+let currentUserId = null;
+let isCurrentUserCompany = false;
 
 
 // Check login
@@ -35,6 +38,16 @@ onAuthStateChanged(auth, async (user) => {
 
         return;
 
+    }
+
+    currentUserId = user.uid;
+
+    try {
+        const userSnap = await getDoc(doc(db, "users", user.uid));
+        isCurrentUserCompany = userSnap.exists() && isCompanyAccount(userSnap.data());
+    } catch (err) {
+        console.error("Role lookup error:", err);
+        isCurrentUserCompany = false;
     }
 
     await loadRequirements();
@@ -221,11 +234,11 @@ function displayRequirements(list) {
             }
         }
 
-        const quoteButton =
-            card.querySelector(".quote-btn");
-
-
-        quoteButton.addEventListener(
+        const quoteButton = card.querySelector(".quote-btn");
+        if (quoteButton && (!isCurrentUserCompany || requirement.userId === currentUserId)) {
+            quoteButton.remove();
+        }
+        if (quoteButton && isCurrentUserCompany && requirement.userId !== currentUserId) quoteButton.addEventListener(
             "click",
             () => {
 
@@ -299,6 +312,11 @@ function searchRequirements() {
 
 // Submit quotation
 function submitQuotation(requirement) {
+
+    if (!isCurrentUserCompany) {
+        alert("Only registered companies can submit quotations.");
+        return;
+    }
 
     const params =
         new URLSearchParams({

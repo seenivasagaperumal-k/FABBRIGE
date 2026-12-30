@@ -280,10 +280,10 @@ export function extractSpecializations(userData) {
 }
 
 /**
- * Determine whether a Firestore user document represents an approved, active company.
- * Excludes customers, admins, pending, rejected, suspended, or inactive accounts.
+ * Determine whether a Firestore user document belongs to a company/manufacturer account.
+ * Excludes customers and admins.
  */
-export function isApprovedActiveCompany(userData) {
+export function isCompanyAccount(userData) {
     if (!userData || typeof userData !== "object") return false;
 
     const userType = String(userData.userType || "").trim().toLowerCase();
@@ -291,14 +291,21 @@ export function isApprovedActiveCompany(userData) {
 
     if (role === "admin" || userType === "admin") return false;
 
-    const isCompanyRole =
+    return (
         userType === "company" ||
         userType === "manufacturer" ||
         role === "company" ||
         role === "manufacturer" ||
-        role === "service provider";
+        role === "service provider"
+    );
+}
 
-    if (!isCompanyRole) return false;
+/**
+ * Determine whether a Firestore user document represents an approved, active company.
+ * Excludes customers, admins, pending, rejected, suspended, or inactive accounts.
+ */
+export function isApprovedActiveCompany(userData) {
+    if (!isCompanyAccount(userData)) return false;
 
     if (
         userData.suspended === true ||

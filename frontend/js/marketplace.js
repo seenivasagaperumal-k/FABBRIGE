@@ -3,7 +3,10 @@
 // Category-based requirement marketplace with subcategory filtering & search
 // =====================================================
 
-import { db } from "./firebase.js";
+import { auth, db } from "./firebase.js";
+import {
+    onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
 import {
     collection,
     getDocs,
@@ -17,7 +20,8 @@ import {
     matchCategory,
     getCanonicalCategoryName,
     getCategoryIcon,
-    getCategoryImage
+    getCategoryImage,
+    isCompanyAccount
 } from "./categories.js";
 import { isSafeImageDataUrl, openImageLightbox } from "./image-base64.js";
 
@@ -42,6 +46,7 @@ const activeFilterTags = document.getElementById("activeFilterTags");
 const modal = document.getElementById("companyModal");
 const closeModal = document.getElementById("closeModal");
 const quoteBtn = document.getElementById("quoteBtn");
+const quoteRestrictedNote = document.getElementById("quoteRestrictedNote");
 const modalTitle = document.getElementById("modalTitle");
 const modalCompany = document.getElementById("modalCompany");
 const modalCategory = document.getElementById("modalCategory");
@@ -67,6 +72,62 @@ let selectedRequirement = null;
 let activeCategory = "all"; // "all" or category canonical name
 let activeSubcategory = "all"; // "all" or specific subcategory string
 let activeSearchQuery = "";
+let currentUserId = null;
+let isCurrentUserCompany = false;
+let authRoleLoaded = false;
+
+function updateModalQuoteButton(item) {
+    if (!quoteBtn) return;
+
+    if (!authRoleLoaded || !currentUserId) {
+        quoteBtn.style.display = "none";
+        if (quoteRestrictedNote) quoteRestrictedNote.style.display = "none";
+        return;
+    }
+
+    if (!isCurrentUserCompany) {
+        quoteBtn.style.display = "none";
+        if (quoteRestrictedNote) {
+            quoteRestrictedNote.textContent = "Only registered companies can submit quotations.";
+            quoteRestrictedNote.style.display = "block";
+        }
+        return;
+    }
+
+    if (item && item.userId && item.userId === currentUserId) {
+        quoteBtn.style.display = "none";
+        if (quoteRestrictedNote) {
+            quoteRestrictedNote.textContent = "You cannot submit a quotation for your own requirement.";
+            quoteRestrictedNote.style.display = "block";
+        }
+        return;
+    }
+
+    quoteBtn.style.display = "inline-flex";
+    if (quoteRestrictedNote) quoteRestrictedNote.style.display = "none";
+}
+
+onAuthStateChanged(auth, async (user) => {
+    if (!user) {
+        currentUserId = null;
+        isCurrentUserCompany = false;
+        authRoleLoaded = true;
+        updateModalQuoteButton(selectedRequirement);
+        return;
+    }
+
+    currentUserId = user.uid;
+    try {
+        const userSnap = await getDoc(doc(db, "users", user.uid));
+        isCurrentUserCompany = userSnap.exists() && isCompanyAccount(userSnap.data());
+    } catch (err) {
+        console.error("Role lookup error in marketplace:", err);
+        isCurrentUserCompany = false;
+    } finally {
+        authRoleLoaded = true;
+        updateModalQuoteButton(selectedRequirement);
+    }
+});
 
 // =====================================================
 // LOAD REQUIREMENTS FROM FIRESTORE
@@ -725,6 +786,8 @@ function showDetails(item) {
         }
     }
 
+    updateModalQuoteButton(item);
+
     if (modal) {
         modal.style.display = "flex";
     }
@@ -757,6 +820,14 @@ window.addEventListener("keydown", (event) => {
 if (quoteBtn) {
     quoteBtn.addEventListener("click", () => {
         if (!selectedRequirement) return;
+        if (!isCurrentUserCompany) {
+            alert("Only registered companies can submit quotations.");
+            return;
+        }
+        if (currentUserId && selectedRequirement.userId === currentUserId) {
+            alert("You cannot submit a quotation for your own requirement.");
+            return;
+        }
         window.location.href = `submit_quotation.html?requirementId=${encodeURIComponent(
             selectedRequirement.id
         )}&return=marketplace`;
