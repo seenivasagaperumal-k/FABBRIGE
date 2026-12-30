@@ -1,0 +1,467 @@
+/* =====================================================
+   FABBRIDGE - FIND COMPANIES DIRECTORY STYLES
+   ===================================================== */
+
+.companies-hero {
+    background: #ffffff;
+    border: 1px solid var(--fb-slate-200);
+    border-radius: var(--fb-radius-lg);
+    padding: 26px 30px;
+    margin-bottom: 22px;
+    box-shadow: var(--fb-shadow-xs);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+    background-image: radial-gradient(circle at 95% 20%, rgba(37, 99, 235, 0.06) 0%, transparent 60%);
+}
+
+.companies-hero-text h1 {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--fb-navy);
+    letter-spacing: -0.4px;
+    margin: 0 0 6px 0;
+}
+
+.companies-hero-text p {
+    color: var(--fb-slate-500);
+    font-size: 14.5px;
+    margin: 0;
+    max-width: 640px;
+    line-height: 1.5;
+}
+
+.companies-hero-stats {
+    display: flex;
+    gap: 12px;
+    flex-shrink: 0;
+}
+
+.hero-stat {
+    min-width: 100px;
+    padding: 12px 18px;
+    background: var(--fb-slate-50);
+    border: 1px solid var(--fb-slate-200);
+    border-radius: var(--fb-radius-md);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+}
+
+.hero-stat.verified {
+    background: var(--fb-success-light);
+    border-color: #a7f3d0;
+}
+
+.hero-stat-num {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--fb-navy);
+    line-height: 1.1;
+}
+
+.hero-stat.verified .hero-stat-num {
+    color: var(--fb-success-dark);
+}
+
+.hero-stat-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--fb-slate-500);
+}
+
+/* Toolbar */
+.companies-toolbar {
+    background: #ffffff;
+    border: 1px solid var(--fb-slate-200);
+    border-radius: var(--fb-radius-lg);
+    padding: 18px 20px;
+    margin-bottom: 18px;
+    box-shadow: var(--fb-shadow-xs);
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+.companies-search-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 260px;
+    display: flex;
+    align-items: center;
+}
+
+.companies-search-wrap .search-icon {
+    position: absolute;
+    left: 14px;
+    font-size: 15px;
+    pointer-events: none;
+    color: var(--fb-slate-400);
+}
+
+#companyDirectorySearch {
+    width: 100%;
+    padding: 12px 38px 12px 42px;
+    border: 1px solid var(--fb-slate-200);
+    border-radius: var(--fb-radius-md);
+    background: var(--fb-slate-50);
+    color: var(--fb-navy);
+    font-size: 14px;
+    outline: none;
+    transition: all 0.2s ease;
+}
+
+#companyDirectorySearch:focus {
+    background: #ffffff;
+    border-color: var(--fb-primary);
+    box-shadow: 0 0 0 3px var(--fb-primary-glow);
+}
+
+.clear-btn {
+    position: absolute;
+    right: 10px;
+    border: none;
+    background: var(--fb-slate-200);
+    color: var(--fb-slate-600);
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 16px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.clear-btn:hover {
+    background: var(--fb-slate-400);
+    color: #ffffff;
+}
+
+.companies-filters {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.filter-select {
+    padding: 11px 14px;
+    border: 1px solid var(--fb-slate-200);
+    border-radius: var(--fb-radius-md);
+    background: #ffffff;
+    color: var(--fb-navy);
+    font-size: 13.5px;
+    font-weight: 500;
+    outline: none;
+    cursor: pointer;
+    min-width: 190px;
+}
+
+.filter-select:focus {
+    border-color: var(--fb-primary);
+    box-shadow: 0 0 0 3px var(--fb-primary-glow);
+}
+
+.verified-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border: 1px solid var(--fb-slate-200);
+    border-radius: var(--fb-radius-md);
+    background: var(--fb-slate-50);
+    color: var(--fb-slate-700);
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.15s ease;
+}
+
+.verified-toggle:has(input:checked) {
+    background: var(--fb-success-light);
+    border-color: #6ee7b7;
+    color: var(--fb-success-dark);
+}
+
+.verified-toggle input {
+    accent-color: var(--fb-success);
+    width: 15px;
+    height: 15px;
+    cursor: pointer;
+}
+
+.reset-btn {
+    padding: 10px 14px;
+    border: 1px solid #fecaca;
+    background: var(--fb-danger-light);
+    color: var(--fb-danger-dark);
+    border-radius: var(--fb-radius-md);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.reset-btn:hover {
+    background: #fee2e2;
+}
+
+/* Results Bar */
+.results-bar {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--fb-slate-600);
+    margin-bottom: 16px;
+    padding: 0 4px;
+}
+
+/* Companies Grid */
+.companies-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+    gap: 20px;
+}
+
+.dir-company-card {
+    background: #ffffff;
+    border: 1px solid var(--fb-slate-200);
+    border-radius: var(--fb-radius-lg);
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    box-shadow: var(--fb-shadow-xs);
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dir-company-card:hover {
+    border-color: #93c5fd;
+    transform: translateY(-3px);
+    box-shadow: var(--fb-shadow-md);
+}
+
+.dir-card-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+}
+
+.dir-company-avatar {
+    width: 52px;
+    height: 52px;
+    min-width: 52px;
+    border-radius: var(--fb-radius-md);
+    background: var(--fb-primary-light);
+    border: 1px solid #bfdbfe;
+    color: var(--fb-primary);
+    font-size: 20px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.dir-card-title-wrap {
+    flex: 1;
+    min-width: 0;
+}
+
+.dir-card-title-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.dir-company-name {
+    font-size: 16.5px;
+    font-weight: 700;
+    color: var(--fb-navy);
+    margin: 0 0 3px 0;
+    line-height: 1.3;
+    word-break: break-word;
+}
+
+.dir-company-owner {
+    font-size: 13px;
+    color: var(--fb-slate-500);
+    margin: 0;
+}
+
+.verified-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 9px;
+    border-radius: var(--fb-radius-full);
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.verified-badge.is-verified {
+    background: var(--fb-success-light);
+    color: var(--fb-success-dark);
+    border: 1px solid #a7f3d0;
+}
+
+.verified-badge.is-pending {
+    background: var(--fb-amber-light);
+    color: var(--fb-amber-dark);
+    border: 1px solid #fde68a;
+}
+
+.dir-card-specs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.spec-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: var(--fb-radius-full);
+    font-size: 11.5px;
+    font-weight: 600;
+    background: var(--fb-primary-light);
+    color: var(--fb-primary-hover);
+    border: 1px solid #dbeafe;
+}
+
+.spec-chip.muted {
+    background: var(--fb-slate-100);
+    color: var(--fb-slate-600);
+    border-color: var(--fb-slate-200);
+}
+
+.dir-card-about {
+    font-size: 13.5px;
+    color: var(--fb-slate-600);
+    line-height: 1.5;
+    margin: 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.dir-card-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 12px;
+    background: var(--fb-slate-50);
+    border: 1px solid var(--fb-slate-200);
+    border-radius: var(--fb-radius-sm);
+    font-size: 13px;
+    color: var(--fb-slate-700);
+}
+
+.dir-meta-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.dir-card-footer {
+    margin-top: auto;
+    display: flex;
+    gap: 10px;
+}
+
+.dir-view-btn {
+    width: 100%;
+    padding: 10px 16px;
+    border-radius: var(--fb-radius-md);
+    background: var(--fb-primary);
+    color: #ffffff;
+    font-size: 13.5px;
+    font-weight: 700;
+    text-decoration: none;
+    text-align: center;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: background 0.15s ease;
+}
+
+.dir-view-btn:hover {
+    background: var(--fb-primary-hover);
+}
+
+/* Empty / Loading State */
+.companies-state {
+    grid-column: 1 / -1;
+    background: #ffffff;
+    border: 1px dashed var(--fb-slate-200);
+    border-radius: var(--fb-radius-lg);
+    padding: 50px 24px;
+    text-align: center;
+    color: var(--fb-slate-500);
+}
+
+.companies-state .state-icon {
+    font-size: 36px;
+    margin-bottom: 10px;
+}
+
+.companies-state h3 {
+    font-size: 18px;
+    color: var(--fb-navy);
+    margin: 0 0 6px 0;
+}
+
+.companies-state p {
+    font-size: 14px;
+    margin: 0;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .companies-hero {
+        padding: 20px;
+    }
+
+    .companies-hero-text h1 {
+        font-size: 22px;
+    }
+
+    .companies-hero-stats {
+        width: 100%;
+    }
+
+    .hero-stat {
+        flex: 1;
+    }
+
+    .companies-toolbar {
+        padding: 14px;
+    }
+
+    .companies-filters {
+        width: 100%;
+    }
+
+    .filter-select {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .companies-grid {
+        grid-template-columns: 1fr;
+    }
+}

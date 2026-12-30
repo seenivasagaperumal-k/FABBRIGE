@@ -33,7 +33,7 @@
                 FabBridge
             </div>
             <div class="topbar-right">
-                <input type="text" id="dashboardSearch" placeholder="Search...">
+                <input type="text" id="dashboardSearch" placeholder="Search companies or quotations...">
                 <span class="profile">
                     👤 <span id="userName">User</span>
                 </span>
@@ -45,6 +45,7 @@
                 <li class=" active"><a href="customer-dashboard.html">🏠 Dashboard</a></li>
                 <li class=""><a href="tracking.html">🏭 Manufacturing Tracking</a></li>
                 <li class=""><a href="marketplace.html">🌐 Marketplace</a></li>
+                <li class=""><a href="companies.html">🏢 Find Companies</a></li>
                 <li class=""><a href="projects.html">📋 My Requirements</a></li>
                 <li class=""><a href="received-quotations.html">📨 Received Quotations</a></li>
                 
@@ -118,6 +119,9 @@
             </a>
             <a href="marketplace.html" class="quick-action-btn">
                 <span>🌐</span> Browse Marketplace
+            </a>
+            <a href="companies.html" class="quick-action-btn">
+                <span>🏢</span> Find Companies
             </a>
             <a href="tracking.html" class="quick-action-btn">
                 <span>🏭</span> Manufacturing Tracking
@@ -268,6 +272,46 @@
         
 
         <!-- =================================================
+             FIND COMPANIES (SEARCH COMPANY PROFILES)
+        ================================================== -->
+
+        <section class="dashboard-section" id="companySearchSection">
+
+            <div class="section-header">
+                <div>
+                    <h2>🔎 Find Companies</h2>
+                    <p class="section-subtitle">Search manufacturing company profiles by name, specialization, or location and view full company details right here.</p>
+                </div>
+                <div class="section-header-actions">
+                    <a href="companies.html" class="view-all-link">Browse All Companies &rarr;</a>
+                </div>
+            </div>
+
+            <div class="cust-company-search-bar">
+                <span class="cust-search-icon" aria-hidden="true">🔍</span>
+                <input
+                    type="text"
+                    id="companySearchInput"
+                    placeholder="Search company name, owner, specialization, phone, or location..."
+                    autocomplete="off"
+                >
+                <button
+                    type="button"
+                    id="clearCustomerCompanySearch"
+                    class="cust-clear-btn"
+                    style="display: none;"
+                    title="Clear search"
+                    aria-label="Clear search"
+                >&times;</button>
+            </div>
+
+            <div id="companyList" class="cust-company-results">
+                <div class="dashboard-empty-state">Type a company name, specialization, or location to search and view company details.</div>
+            </div>
+
+        </section>
+
+        <!-- =================================================
              RECEIVED QUOTATIONS ON DASHBOARD
         ================================================== -->
 
@@ -356,6 +400,80 @@
 </div>
 
 
+
+<!-- =====================================================
+     COMPANY DETAILS MODAL (VIEW ON DASHBOARD)
+===================================================== -->
+<div id="dashboardCompanyModal" class="dash-company-modal-overlay" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="dcmCompanyName">
+    <div class="dash-company-modal">
+        <div class="dcm-topbar">
+            <span class="dcm-topbar-label">🏢 Company Details</span>
+            <button type="button" id="closeCompanyModalBtn" class="dcm-close-btn" aria-label="Close company details">&times;</button>
+        </div>
+
+        <div class="dcm-body" id="dcmBody">
+            <div class="dcm-header">
+                <div class="dcm-avatar" id="dcmAvatar" aria-hidden="true">🏭</div>
+                <div class="dcm-header-info">
+                    <div class="dcm-title-row">
+                        <h2 id="dcmCompanyName">Company Name</h2>
+                        <span id="dcmVerifiedBadge" class="cust-verified-pill">✓ Verified</span>
+                    </div>
+                    <p class="dcm-owner" id="dcmOwner"></p>
+                    <div class="dcm-specs" id="dcmSpecs"></div>
+                </div>
+                <div class="dcm-header-actions" id="dcmHeaderActions"></div>
+            </div>
+
+            <div class="dcm-details-grid">
+                <div class="dcm-detail-box">
+                    <h4>📞 Phone</h4>
+                    <p id="dcmPhone">Not provided</p>
+                </div>
+                <div class="dcm-detail-box">
+                    <h4>📧 Email</h4>
+                    <p id="dcmEmail">Not provided</p>
+                </div>
+                <div class="dcm-detail-box">
+                    <h4>📍 Location</h4>
+                    <p id="dcmLocation">Not provided</p>
+                </div>
+                <div class="dcm-detail-box">
+                    <h4>🏭 Company Type</h4>
+                    <p id="dcmCompanyType">Manufacturing</p>
+                </div>
+            </div>
+
+            <div class="dcm-section">
+                <h3>📝 About Company</h3>
+                <p id="dcmAbout" class="dcm-about-text">About information not added.</p>
+            </div>
+
+            <div class="dcm-section">
+                <h3>📦 Products</h3>
+                <div id="dcmProducts" class="dcm-items-grid">
+                    <p class="dcm-empty">Loading products...</p>
+                </div>
+            </div>
+
+            <div class="dcm-section">
+                <h3>🛠️ Services</h3>
+                <div id="dcmServices" class="dcm-items-grid">
+                    <p class="dcm-empty">Loading services...</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="dcm-footer">
+            <a id="dcmFullProfileLink" href="companies.html" class="q-btn q-btn-track">
+                Open Full Company Page &rarr;
+            </a>
+            <button type="button" id="dcmFooterCloseBtn" class="q-btn q-btn-view">
+                Close
+            </button>
+        </div>
+    </div>
+</div>
 
 <!-- =====================================================
      JAVASCRIPT

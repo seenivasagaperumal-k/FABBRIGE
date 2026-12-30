@@ -711,3 +711,573 @@
         grid-template-columns: 1fr;
     }
 }
+
+/* =====================================================
+   FIND COMPANIES SEARCH SECTION (CUSTOMER DASHBOARD)
+   ===================================================== */
+.cust-company-search-bar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.cust-company-search-bar .cust-search-icon {
+    position: absolute;
+    left: 14px;
+    font-size: 15px;
+    color: var(--fb-slate-400);
+    pointer-events: none;
+}
+
+.cust-company-search-bar #companySearchInput {
+    max-width: none;
+    width: 100%;
+    padding: 12px 40px 12px 42px;
+    border: 1px solid var(--fb-slate-200);
+    border-radius: var(--fb-radius-md);
+    background: var(--fb-slate-50);
+    font-size: 14px;
+    color: var(--fb-navy);
+    transition: all 0.2s ease;
+}
+
+.cust-company-search-bar #companySearchInput:focus {
+    background: #ffffff;
+    border-color: var(--fb-primary);
+    box-shadow: 0 0 0 3px var(--fb-primary-glow);
+}
+
+.cust-clear-btn {
+    position: absolute;
+    right: 10px;
+    width: 24px;
+    height: 24px;
+    border: none;
+    border-radius: 50%;
+    background: var(--fb-slate-200);
+    color: var(--fb-slate-600);
+    cursor: pointer;
+    font-size: 16px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.cust-clear-btn:hover {
+    background: var(--fb-slate-400);
+    color: #ffffff;
+}
+
+.cust-company-results {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 14px;
+}
+
+.cust-company-card {
+    background: var(--fb-slate-50);
+    border: 1px solid var(--fb-slate-200);
+    border-radius: var(--fb-radius-md);
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+    transition: all 0.2s ease;
+}
+
+.cust-company-card:hover {
+    background: #ffffff;
+    border-color: #93c5fd;
+    box-shadow: var(--fb-shadow-sm);
+    transform: translateY(-2px);
+}
+
+.cust-company-card-main {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.cust-company-icon {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    border-radius: var(--fb-radius-md);
+    background: var(--fb-primary-light);
+    border: 1px solid #bfdbfe;
+    color: var(--fb-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.cust-company-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.cust-company-title-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 3px;
+}
+
+.cust-company-title-row h3 {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--fb-navy);
+    margin: 0;
+    word-break: break-word;
+}
+
+.cust-verified-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: var(--fb-radius-full);
+    font-size: 10.5px;
+    font-weight: 700;
+    background: var(--fb-success-light);
+    color: var(--fb-success-dark);
+    border: 1px solid #a7f3d0;
+    white-space: nowrap;
+}
+
+.cust-unverified-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: var(--fb-radius-full);
+    font-size: 10.5px;
+    font-weight: 700;
+    background: var(--fb-amber-light);
+    color: var(--fb-amber-dark);
+    border: 1px solid #fde68a;
+    white-space: nowrap;
+}
+
+.cust-company-meta {
+    font-size: 12.5px;
+    color: var(--fb-slate-500);
+    margin: 0;
+    line-height: 1.4;
+}
+
+.cust-company-specs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.cust-spec-pill {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: var(--fb-radius-full);
+    background: #ffffff;
+    border: 1px solid #dbeafe;
+    color: var(--fb-primary-hover);
+}
+
+.cust-spec-pill.muted {
+    background: var(--fb-slate-100);
+    border-color: var(--fb-slate-200);
+    color: var(--fb-slate-600);
+}
+
+.cust-company-about {
+    font-size: 13px;
+    color: var(--fb-slate-600);
+    line-height: 1.45;
+    margin: 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.cust-company-details-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 10px 12px;
+    background: #ffffff;
+    border: 1px solid var(--fb-slate-200);
+    border-radius: var(--fb-radius-sm);
+    font-size: 12.5px;
+    color: var(--fb-slate-700);
+}
+
+.cust-detail-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.cust-company-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: auto;
+}
+
+.cust-view-details-btn {
+    flex: 1;
+    padding: 9px 14px;
+}
+
+.cust-full-profile-btn {
+    padding: 9px 12px;
+    white-space: nowrap;
+}
+
+.cust-more-results {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding-top: 6px;
+}
+
+/* =====================================================
+   COMPANY DETAILS MODAL (CUSTOMER DASHBOARD)
+   ===================================================== */
+.dash-company-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.58);
+    backdrop-filter: blur(3px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 2200;
+}
+
+.dash-company-modal {
+    background: #ffffff;
+    border-radius: var(--fb-radius-lg);
+    width: 100%;
+    max-width: 820px;
+    max-height: calc(100vh - 48px);
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--fb-shadow-xl);
+    overflow: hidden;
+}
+
+.dcm-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 22px;
+    background: var(--fb-slate-50);
+    border-bottom: 1px solid var(--fb-slate-200);
+}
+
+.dcm-topbar-label {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--fb-slate-700);
+}
+
+.dcm-close-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid var(--fb-slate-200);
+    background: #ffffff;
+    color: var(--fb-slate-600);
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s ease;
+}
+
+.dcm-close-btn:hover {
+    background: var(--fb-slate-200);
+    color: var(--fb-navy);
+}
+
+.dcm-body {
+    padding: 22px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.dcm-header {
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--fb-slate-100);
+}
+
+.dcm-avatar {
+    width: 62px;
+    height: 62px;
+    min-width: 62px;
+    border-radius: var(--fb-radius-md);
+    background: var(--fb-primary-light);
+    border: 1px solid #bfdbfe;
+    color: var(--fb-primary);
+    font-size: 24px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.dcm-header-info {
+    flex: 1;
+    min-width: 210px;
+}
+
+.dcm-title-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 5px;
+}
+
+.dcm-title-row h2 {
+    font-size: 21px;
+    font-weight: 800;
+    color: var(--fb-navy);
+    margin: 0;
+}
+
+.dcm-owner {
+    font-size: 13.5px;
+    color: var(--fb-slate-500);
+    margin: 0 0 8px 0;
+}
+
+.dcm-specs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.dcm-header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.dcm-contact-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 8px 14px;
+    border-radius: var(--fb-radius-sm);
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 0.15s ease;
+}
+
+.dcm-contact-btn.primary {
+    background: var(--fb-primary);
+    color: #ffffff;
+}
+
+.dcm-contact-btn.primary:hover {
+    background: var(--fb-primary-hover);
+}
+
+.dcm-contact-btn.secondary {
+    background: #ffffff;
+    color: var(--fb-slate-700);
+    border: 1px solid var(--fb-slate-200);
+}
+
+.dcm-contact-btn.secondary:hover {
+    border-color: var(--fb-primary);
+    color: var(--fb-primary);
+}
+
+.dcm-details-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+
+.dcm-detail-box {
+    background: var(--fb-slate-50);
+    border: 1px solid var(--fb-slate-200);
+    border-radius: var(--fb-radius-md);
+    padding: 12px 14px;
+}
+
+.dcm-detail-box h4 {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--fb-slate-500);
+    margin: 0 0 4px 0;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+.dcm-detail-box p {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--fb-navy);
+    margin: 0;
+    word-break: break-word;
+    line-height: 1.4;
+}
+
+.dcm-section h3 {
+    font-size: 15.5px;
+    font-weight: 800;
+    color: var(--fb-navy);
+    margin: 0 0 10px 0;
+}
+
+.dcm-about-text {
+    font-size: 13.5px;
+    color: var(--fb-slate-600);
+    line-height: 1.55;
+    margin: 0;
+    background: var(--fb-slate-50);
+    border: 1px solid var(--fb-slate-200);
+    border-radius: var(--fb-radius-md);
+    padding: 12px 14px;
+}
+
+.dcm-items-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px;
+}
+
+.dcm-item-card {
+    background: var(--fb-slate-50);
+    border: 1px solid var(--fb-slate-200);
+    border-radius: var(--fb-radius-md);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.dcm-item-img-wrap {
+    width: 100%;
+    height: 120px;
+    border-radius: var(--fb-radius-sm);
+    overflow: hidden;
+    border: 1px solid var(--fb-slate-200);
+    background: #ffffff;
+    cursor: pointer;
+}
+
+.dcm-item-img-wrap img {
+    width: 100%;
+    height: 100% !important;
+    object-fit: cover;
+    display: block;
+}
+
+.dcm-item-card h4 {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--fb-primary-hover);
+    margin: 0;
+}
+
+.dcm-item-desc {
+    font-size: 12.5px;
+    color: var(--fb-slate-600);
+    line-height: 1.4;
+    margin: 0;
+}
+
+.dcm-item-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    font-size: 12px;
+    color: var(--fb-slate-700);
+    margin-top: auto;
+    padding-top: 6px;
+    border-top: 1px solid var(--fb-slate-200);
+}
+
+.dcm-empty {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding: 14px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--fb-slate-500);
+    background: var(--fb-slate-50);
+    border: 1px dashed var(--fb-slate-200);
+    border-radius: var(--fb-radius-md);
+}
+
+.dcm-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 14px 22px;
+    background: var(--fb-slate-50);
+    border-top: 1px solid var(--fb-slate-200);
+}
+
+.dcm-footer .q-btn-track {
+    flex: 0 0 auto;
+}
+
+@media (max-width: 768px) {
+    .cust-company-results {
+        grid-template-columns: 1fr;
+    }
+
+    .cust-company-actions {
+        flex-direction: column;
+    }
+
+    .cust-view-details-btn,
+    .cust-full-profile-btn {
+        width: 100%;
+    }
+
+    .dash-company-modal-overlay {
+        padding: 10px;
+    }
+
+    .dcm-body {
+        padding: 16px;
+    }
+
+    .dcm-details-grid,
+    .dcm-items-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .dcm-footer {
+        flex-direction: column-reverse;
+    }
+
+    .dcm-footer .q-btn {
+        width: 100%;
+    }
+}

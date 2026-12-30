@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Find Companies | FabBridge</title>
+
+    <link rel="stylesheet" href="css/design-system.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/companies.css">
+    <link rel="stylesheet" href="css/responsive.css">
+</head>
+
+<body>
+
+    <!-- =====================================================
+         TOPBAR
+    ===================================================== -->
+    <header class="topbar">
+        <div class="logo">
+            <span class="hamburger" id="hamburgerMenu">☰</span>
+            FabBridge
+        </div>
+        <div class="topbar-right">
+            <input type="text" id="dashboardSearch" placeholder="Search companies...">
+            <span class="profile">
+                👤 <span id="userName">User</span>
+            </span>
+        </div>
+    </header>
+
+    <!-- =====================================================
+         SIDEBAR
+    ===================================================== -->
+    <aside class="sidebar" id="mainSidebar">
+        <ul>
+            <li id="navDashboard"><a href="customer-dashboard.html" id="dashboardNavLink">🏠 Dashboard</a></li>
+            <li><a href="tracking.html">🏭 Manufacturing Tracking</a></li>
+            <li><a href="marketplace.html">🌐 Marketplace</a></li>
+            <li class="active"><a href="companies.html">🏢 Find Companies</a></li>
+            <li><a href="projects.html">📋 My Requirements</a></li>
+            <li><a href="received-quotations.html">📨 Received Quotations</a></li>
+            <li><a href="notifications.html">🔔 Notifications <span id="notificationCount" class="notification-badge">0</span></a></li>
+            <li><a href="services.html">🛠️ Services</a></li>
+            <li><a href="profile.html">👤 Profile</a></li>
+            <li><a href="settings.html">⚙️ Settings</a></li>
+            <li><a href="#" id="logoutBtn">🚪 Logout</a></li>
+        </ul>
+    </aside>
+
+    <!-- =====================================================
+         MAIN CONTENT
+    ===================================================== -->
+    <div class="dashboard" id="dashboardLayout">
+        <main class="content">
+
+            <!-- Page Header -->
+            <header class="companies-hero">
+                <div class="companies-hero-text">
+                    <h1>🏢 Find Manufacturing Companies</h1>
+                    <p>Search company profiles by name, specialization, location, or owner and view their full profile, products, and services.</p>
+                </div>
+                <div class="companies-hero-stats">
+                    <div class="hero-stat">
+                        <span class="hero-stat-num" id="totalCompaniesCount">0</span>
+                        <span class="hero-stat-label">Companies</span>
+                    </div>
+                    <div class="hero-stat verified">
+                        <span class="hero-stat-num" id="verifiedCompaniesCount">0</span>
+                        <span class="hero-stat-label">Verified</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Search & Filter Bar -->
+            <section class="companies-toolbar" aria-label="Search and filter companies">
+                <div class="companies-search-wrap">
+                    <span class="search-icon" aria-hidden="true">🔍</span>
+                    <input
+                        type="text"
+                        id="companyDirectorySearch"
+                        placeholder="Search by company name, owner, location, specialization, or email..."
+                        autocomplete="off"
+                    >
+                    <button
+                        type="button"
+                        id="clearCompanySearchBtn"
+                        class="clear-btn"
+                        style="display: none;"
+                        title="Clear search"
+                        aria-label="Clear search"
+                    >&times;</button>
+                </div>
+
+                <div class="companies-filters">
+                    <select id="categoryFilter" class="filter-select" aria-label="Filter by specialization">
+                        <option value="all">All Specializations</option>
+                    </select>
+
+                    <label class="verified-toggle">
+                        <input type="checkbox" id="verifiedOnlyToggle">
+                        <span>✓ Verified Only</span>
+                    </label>
+
+                    <button type="button" id="resetFiltersBtn" class="reset-btn" style="display: none;">
+                        ↺ Reset
+                    </button>
+                </div>
+            </section>
+
+            <!-- Results Summary -->
+            <div class="results-bar">
+                <span id="resultsCountText">Loading companies...</span>
+            </div>
+
+            <!-- Companies Grid -->
+            <section id="companiesGrid" class="companies-grid" aria-live="polite">
+                <div class="companies-state">
+                    <div class="state-icon">⏳</div>
+                    <h3>Loading companies...</h3>
+                    <p>Fetching manufacturing company profiles.</p>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script type="module" src="js/companies.js"></script>
+    <script type="module" src="js/navigation.js"></script>
+</body>
+
+</html>

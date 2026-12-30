@@ -1,0 +1,469 @@
+/* =====================================================
+   FABBRIDGE - COMPANY PROFILE VIEW STYLES
+   ===================================================== */
+
+.profile-container {
+    max-width: 1120px;
+    margin: 0 auto;
+}
+
+.profile-breadcrumb {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #ffffff;
+    color: var(--fb-slate-700);
+    border: 1px solid var(--fb-slate-200);
+    border-radius: var(--fb-radius-md);
+    padding: 9px 16px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    box-shadow: var(--fb-shadow-xs);
+}
+
+.back-btn:hover {
+    border-color: var(--fb-primary);
+    color: var(--fb-primary);
+}
+
+.browse-companies-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--fb-primary-light);
+    color: var(--fb-primary);
+    border: 1px solid #bfdbfe;
+    border-radius: var(--fb-radius-md);
+    padding: 9px 16px;
+    font-size: 13.5px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.15s ease;
+}
+
+.browse-companies-link:hover {
+    background: var(--fb-primary);
+    color: #ffffff;
+}
+
+/* Not found card */
+.profile-not-found {
+    background: #ffffff;
+    border: 1px dashed var(--fb-slate-200);
+    border-radius: var(--fb-radius-lg);
+    padding: 60px 24px;
+    text-align: center;
+    box-shadow: var(--fb-shadow-xs);
+}
+
+.not-found-icon {
+    font-size: 46px;
+    margin-bottom: 12px;
+}
+
+.profile-not-found h2 {
+    font-size: 22px;
+    color: var(--fb-navy);
+    margin: 0 0 8px 0;
+}
+
+.profile-not-found p {
+    color: var(--fb-slate-500);
+    font-size: 14.5px;
+    margin: 0 0 20px 0;
+}
+
+.primary-profile-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--fb-primary);
+    color: #ffffff;
+    text-decoration: none;
+    padding: 11px 20px;
+    border-radius: var(--fb-radius-md);
+    font-size: 14px;
+    font-weight: 700;
+    transition: background 0.15s ease;
+}
+
+.primary-profile-btn:hover {
+    background: var(--fb-primary-hover);
+}
+
+/* Profile Card */
+.profile-card {
+    background: #ffffff;
+    border: 1px solid var(--fb-slate-200);
+    border-radius: var(--fb-radius-lg);
+    padding: 32px;
+    box-shadow: var(--fb-shadow-xs);
+    margin-bottom: 24px;
+}
+
+.profile-header {
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 22px;
+    margin-bottom: 28px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--fb-slate-100);
+}
+
+.company-avatar {
+    width: 78px;
+    height: 78px;
+    min-width: 78px;
+    border-radius: var(--fb-radius-lg);
+    background: var(--fb-primary-light);
+    border: 1px solid #bfdbfe;
+    color: var(--fb-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    font-weight: 800;
+}
+
+.company-info {
+    flex: 1;
+    min-width: 240px;
+}
+
+.company-title-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.company-info h1 {
+    color: var(--fb-navy);
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.4px;
+    margin: 0;
+}
+
+.cp-verified-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 12px;
+    border-radius: var(--fb-radius-full);
+    font-size: 12px;
+    font-weight: 700;
+    background: var(--fb-success-light);
+    color: var(--fb-success-dark);
+    border: 1px solid #a7f3d0;
+}
+
+.company-meta-line {
+    color: var(--fb-slate-500);
+    font-size: 14px;
+    margin: 4px 0;
+}
+
+.cp-spec-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 12px;
+}
+
+.cp-spec-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 11px;
+    border-radius: var(--fb-radius-full);
+    font-size: 12px;
+    font-weight: 600;
+    background: var(--fb-primary-light);
+    color: var(--fb-primary-hover);
+    border: 1px solid #dbeafe;
+}
+
+.profile-header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.cp-action-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 16px;
+    border-radius: var(--fb-radius-md);
+    font-size: 13.5px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 0.15s ease;
+}
+
+.cp-action-btn.primary {
+    background: var(--fb-primary);
+    color: #ffffff;
+}
+
+.cp-action-btn.primary:hover {
+    background: var(--fb-primary-hover);
+}
+
+.cp-action-btn.secondary {
+    background: #ffffff;
+    color: var(--fb-slate-700);
+    border: 1px solid var(--fb-slate-200);
+}
+
+.cp-action-btn.secondary:hover {
+    border-color: var(--fb-primary);
+    color: var(--fb-primary);
+}
+
+/* Details Grid */
+.details-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+}
+
+.detail-box {
+    background: var(--fb-slate-50);
+    border: 1px solid var(--fb-slate-200);
+    padding: 18px 20px;
+    border-radius: var(--fb-radius-md);
+}
+
+.detail-box h3 {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--fb-slate-700);
+    margin: 0 0 8px 0;
+}
+
+.detail-box p {
+    color: var(--fb-slate-600);
+    font-size: 14px;
+    line-height: 1.55;
+    margin: 0;
+    word-break: break-word;
+}
+
+/* Products & Services Sections */
+.profile-section {
+    background: #ffffff;
+    border: 1px solid var(--fb-slate-200);
+    border-radius: var(--fb-radius-lg);
+    padding: 28px 32px;
+    margin-bottom: 24px;
+    box-shadow: var(--fb-shadow-xs);
+}
+
+.profile-section h2 {
+    color: var(--fb-navy);
+    font-size: 20px;
+    font-weight: 800;
+    margin: 0 0 20px 0;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--fb-slate-100);
+}
+
+.items-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+}
+
+.product-card,
+.service-card {
+    background: var(--fb-slate-50);
+    border: 1px solid var(--fb-slate-200);
+    border-radius: var(--fb-radius-md);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    transition: all 0.2s ease;
+}
+
+.product-card:hover,
+.service-card:hover {
+    background: #ffffff;
+    border-color: #93c5fd;
+    transform: translateY(-2px);
+    box-shadow: var(--fb-shadow-sm);
+}
+
+.product-card h3,
+.service-card h3 {
+    color: var(--fb-primary-hover);
+    font-size: 16px;
+    margin: 0 0 10px 0;
+}
+
+.product-card p,
+.service-card p {
+    color: var(--fb-slate-600);
+    font-size: 13.5px;
+    margin: 5px 0;
+    line-height: 1.5;
+}
+
+.contact-btn {
+    background: var(--fb-primary);
+    color: #ffffff;
+    border: none;
+    border-radius: var(--fb-radius-sm);
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.contact-btn:hover {
+    background: var(--fb-primary-hover);
+}
+
+.empty-message {
+    grid-column: 1 / -1;
+    color: var(--fb-slate-500);
+    font-size: 14px;
+    padding: 16px;
+    text-align: center;
+    background: var(--fb-slate-50);
+    border: 1px dashed var(--fb-slate-200);
+    border-radius: var(--fb-radius-md);
+}
+
+/* Contact Modal */
+.cp-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 2000;
+}
+
+.cp-modal-box {
+    background: #ffffff;
+    border-radius: var(--fb-radius-lg);
+    width: 100%;
+    max-width: 460px;
+    padding: 26px;
+    box-shadow: var(--fb-shadow-xl);
+    position: relative;
+}
+
+.cp-modal-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: none;
+    background: var(--fb-slate-100);
+    color: var(--fb-slate-600);
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.cp-modal-close:hover {
+    background: var(--fb-slate-200);
+}
+
+.cp-modal-box h3 {
+    font-size: 19px;
+    color: var(--fb-navy);
+    margin: 0 0 6px 0;
+    padding-right: 32px;
+}
+
+.cp-modal-sub {
+    color: var(--fb-slate-500);
+    font-size: 13.5px;
+    margin: 0 0 18px 0;
+}
+
+.cp-contact-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    background: var(--fb-slate-50);
+    border: 1px solid var(--fb-slate-200);
+    border-radius: var(--fb-radius-md);
+    margin-bottom: 10px;
+}
+
+.cp-contact-row-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--fb-slate-500);
+    margin-bottom: 2px;
+}
+
+.cp-contact-row-val {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--fb-navy);
+    word-break: break-word;
+}
+
+.cp-contact-link {
+    padding: 7px 12px;
+    border-radius: var(--fb-radius-sm);
+    background: var(--fb-primary);
+    color: #ffffff;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.cp-contact-link:hover {
+    background: var(--fb-primary-hover);
+}
+
+/* Responsive */
+@media (max-width: 960px) {
+    .items-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .profile-card,
+    .profile-section {
+        padding: 20px 18px;
+    }
+
+    .details-grid,
+    .items-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .company-info h1 {
+        font-size: 22px;
+    }
+}
