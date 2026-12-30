@@ -1,4 +1,5 @@
 import { auth, db } from "./firebase.js";
+import { isSafeImageDataUrl, openImageLightbox } from "./image-base64.js";
 
 import {
     onAuthStateChanged
@@ -87,7 +88,13 @@ async function loadRequirements() {
                     data.deadline || "Not specified",
 
                 status:
-                    data.status || "Pending"
+                    data.status || "Pending",
+
+                drawingImage:
+                    data.drawingImage || "",
+
+                drawingName:
+                    data.drawingName || ""
 
             });
 
@@ -154,7 +161,12 @@ function displayRequirements(list) {
             "requirement-card";
 
 
-        card.innerHTML = `
+        const hasDrawing = isSafeImageDataUrl(requirement.drawingImage);
+        const drawingHtml = hasDrawing
+            ? `<div style="margin: 10px 0;"><img src="${requirement.drawingImage}" alt="Requirement Drawing" class="req-drawing-img" style="width: 100%; max-height: 180px; object-fit: cover; border-radius: 8px; border: 1px solid #e2e8f0; cursor: pointer;"></div>`
+            : "";
+
+        card.innerHTML = `${drawingHtml}
 
             <h2>
                 ${requirement.title}
@@ -199,6 +211,15 @@ function displayRequirements(list) {
 
         `;
 
+
+        if (hasDrawing) {
+            const drawingEl = card.querySelector(".req-drawing-img");
+            if (drawingEl) {
+                drawingEl.addEventListener("click", () => {
+                    openImageLightbox(requirement.drawingImage, requirement.drawingName || requirement.title);
+                });
+            }
+        }
 
         const quoteButton =
             card.querySelector(".quote-btn");

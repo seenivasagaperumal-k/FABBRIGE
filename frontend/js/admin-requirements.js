@@ -1,4 +1,5 @@
 import { auth, db } from "./firebase.js";
+import { isSafeImageDataUrl, openImageLightbox } from "./image-base64.js";
 
 import {
     onAuthStateChanged,
@@ -77,7 +78,13 @@ async function loadRequirements() {
                     data.deadline || "-",
 
                 status:
-                    data.status || "Pending"
+                    data.status || "Pending",
+
+                drawingImage:
+                    data.drawingImage || "",
+
+                drawingName:
+                    data.drawingName || ""
 
             });
 
@@ -144,13 +151,17 @@ function displayRequirements(list) {
             item.status
                 .toLowerCase();
 
-        requirementsTable.innerHTML += `
+        const hasDrawing = isSafeImageDataUrl(item.drawingImage);
+        const tr = document.createElement("tr");
 
-            <tr>
+        tr.innerHTML = `
 
                 <td>${item.customer}</td>
 
-                <td>${item.title}</td>
+                <td>
+                    ${item.title}
+                    ${hasDrawing ? `<br><button type="button" class="admin-view-drawing-btn" style="margin-top: 4px; display: inline-flex; align-items: center; gap: 5px; background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; border-radius: 5px; padding: 2px 7px; font-size: 11px; font-weight: 600; cursor: pointer;"><img src="${item.drawingImage}" alt="" style="width: 18px; height: 18px; object-fit: cover; border-radius: 3px;"> View Image</button>` : ""}
+                </td>
 
                 <td>${item.category}</td>
 
@@ -170,9 +181,18 @@ function displayRequirements(list) {
 
                 </td>
 
-            </tr>
-
         `;
+
+        if (hasDrawing) {
+            const btn = tr.querySelector(".admin-view-drawing-btn");
+            if (btn) {
+                btn.addEventListener("click", () => {
+                    openImageLightbox(item.drawingImage, item.drawingName || item.title);
+                });
+            }
+        }
+
+        requirementsTable.appendChild(tr);
 
     });
 

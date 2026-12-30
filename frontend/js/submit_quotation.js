@@ -3,6 +3,7 @@
 // ======================================================
 
 import { auth, db } from "./firebase.js";
+import { isSafeImageDataUrl, openImageLightbox } from "./image-base64.js";
 
 import {
     onAuthStateChanged
@@ -38,6 +39,12 @@ const requirementCategoryInput =
 
 const requirementDescriptionInput =
     document.getElementById("requirementDescription");
+
+const requirementDrawingGroup =
+    document.getElementById("requirementDrawingGroup");
+
+const requirementDrawingImg =
+    document.getElementById("requirementDrawingImg");
 
 const priceInput =
     document.getElementById("price");
@@ -173,6 +180,18 @@ async function loadRequirement() {
         requirementData =
             requirementSnapshot.data();
 
+        const isRequirementClosed =
+            Boolean(requirementData.acceptedQuotationId) ||
+            String(requirementData.status || "").trim().toLowerCase() === "accepted";
+
+        if (isRequirementClosed) {
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.textContent = "Requirement Already Accepted";
+            }
+            alert("A quotation has already been accepted for this requirement.");
+        }
+
 
         // ------------------------------------------
         // REQUIREMENT TITLE
@@ -215,6 +234,20 @@ async function loadRequirement() {
                 requirementData.description ||
                 "No description";
 
+        }
+
+        if (requirementDrawingGroup && requirementDrawingImg) {
+            if (isSafeImageDataUrl(requirementData.drawingImage)) {
+                const label = requirementData.drawingName || requirementData.title || "Drawing / Image";
+                requirementDrawingImg.src = requirementData.drawingImage;
+                requirementDrawingImg.alt = label;
+                requirementDrawingImg.onclick = () => openImageLightbox(requirementData.drawingImage, label);
+                requirementDrawingGroup.style.display = "block";
+            } else {
+                requirementDrawingImg.src = "";
+                requirementDrawingImg.onclick = null;
+                requirementDrawingGroup.style.display = "none";
+            }
         }
 
 
@@ -406,6 +439,15 @@ if (quotationForm) {
 
                     return;
 
+                }
+
+
+                if (
+                    requirementData.acceptedQuotationId ||
+                    String(requirementData.status || "").trim().toLowerCase() === "accepted"
+                ) {
+                    alert("A quotation has already been accepted for this requirement.");
+                    return;
                 }
 
 
@@ -806,6 +848,17 @@ if (quotationForm) {
 
                         delivery:
                             delivery,
+
+
+                        // --------------------------------
+                        // ACTION LINK
+                        // --------------------------------
+
+                        actionUrl:
+                            "received-quotations.html",
+
+                        actionLabel:
+                            "Review Quotation",
 
 
                         // --------------------------------

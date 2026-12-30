@@ -11,14 +11,71 @@ import {
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
 import { getSubcategoriesForCategory } from "./categories.js";
 import { notifyMatchingCompaniesForRequirement } from "./notification-service.js";
+import { convertImageToBase64, formatFileSize } from "./image-base64.js";
 
 const form = document.getElementById("requirementForm");
 const categorySelect = document.getElementById("category");
 const subcategorySelect = document.getElementById("subcategory");
 const subHelperText = document.getElementById("subHelperText");
 const submitBtn = document.getElementById("submitBtn");
+const drawingInput = document.getElementById("drawing");
+const drawingPreview = document.getElementById("drawingPreview");
+const drawingPreviewImg = document.getElementById("drawingPreviewImg");
+const drawingFileName = document.getElementById("drawingFileName");
+const drawingFileSize = document.getElementById("drawingFileSize");
+const removeDrawingBtn = document.getElementById("removeDrawingBtn");
 
 let isSubmitting = false;
+let selectedDrawingData = null;
+
+function clearDrawingSelection() {
+    selectedDrawingData = null;
+    if (drawingInput) drawingInput.value = "";
+    if (drawingPreview) drawingPreview.style.display = "none";
+    if (drawingPreviewImg) drawingPreviewImg.src = "";
+    if (drawingFileName) drawingFileName.textContent = "";
+    if (drawingFileSize) drawingFileSize.textContent = "";
+}
+
+if (drawingInput) {
+    drawingInput.addEventListener("change", async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) {
+            clearDrawingSelection();
+            return;
+        }
+
+        try {
+            if (drawingFileName) drawingFileName.textContent = "Processing image...";
+            if (drawingFileSize) drawingFileSize.textContent = "";
+            if (drawingPreview) drawingPreview.style.display = "flex";
+            if (drawingPreviewImg) drawingPreviewImg.style.display = "none";
+
+            const converted = await convertImageToBase64(file);
+            selectedDrawingData = converted;
+
+            if (drawingPreviewImg) {
+                drawingPreviewImg.src = converted.base64;
+                drawingPreviewImg.style.display = "block";
+            }
+            if (drawingFileName) drawingFileName.textContent = converted.name;
+            if (drawingFileSize) {
+                drawingFileSize.textContent =
+                    converted.compressedSize < converted.originalSize
+                        ? `${formatFileSize(converted.compressedSize)} (compressed from ${formatFileSize(converted.originalSize)})`
+                        : formatFileSize(converted.compressedSize);
+            }
+        } catch (err) {
+            console.error("Image conversion error:", err);
+            alert(err.message || "Could not process the selected image.");
+            clearDrawingSelection();
+        }
+    });
+}
+
+if (removeDrawingBtn) {
+    removeDrawingBtn.addEventListener("click", clearDrawingSelection);
+}
 
 // =====================================================
 // DYNAMIC SUBCATEGORY POPULATION
@@ -125,6 +182,12 @@ onAuthStateChanged(auth, (user) => {
                 createdAt: new Date().toISOString()
             };
 
+            if (selectedDrawingData && selectedDrawingData.base64) {
+                requirementPayload.drawingImage = selectedDrawingData.base64;
+                requirementPayload.drawingName = selectedDrawingData.name || "";
+                requirementPayload.drawingType = selectedDrawingData.type || "";
+            }
+
             const docRef = await addDoc(collection(db, "requirements"), requirementPayload);
 
             // Automatically notify approved, active companies with matching specializations
@@ -141,6 +204,7 @@ onAuthStateChanged(auth, (user) => {
             alert("Requirement Posted Successfully!");
 
             form.reset();
+            clearDrawingSelection();
             updateSubcategories("");
 
             window.location.href = "projects.html";

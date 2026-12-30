@@ -3,6 +3,7 @@
 // ======================================================
 
 import { auth, db } from "./firebase.js";
+import { isSafeImageDataUrl, openImageLightbox } from "./image-base64.js";
 
 import {
     onAuthStateChanged
@@ -186,6 +187,14 @@ async function loadMyRequirements(userId) {
                     );
 
 
+                const hasDrawing = isSafeImageDataUrl(data.drawingImage);
+                const drawingBadgeHtml = hasDrawing
+                    ? `<button type="button" class="view-drawing-link" style="margin-top: 6px; display: inline-flex; align-items: center; gap: 6px; background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; border-radius: 6px; padding: 3px 8px; font-size: 11.5px; font-weight: 600; cursor: pointer;">
+                            <img src="${data.drawingImage}" alt="" style="width: 20px; height: 20px; object-fit: cover; border-radius: 3px;">
+                            View Image
+                       </button>`
+                    : "";
+
                 row.innerHTML = `
 
                     <td>
@@ -194,6 +203,7 @@ async function loadMyRequirements(userId) {
 
                     <td>
                         <strong>${escapeHTML(title)}</strong>
+                        ${drawingBadgeHtml ? `<br>${drawingBadgeHtml}` : ""}
                     </td>
 
                     <td>
@@ -218,6 +228,15 @@ async function loadMyRequirements(userId) {
 
                 `;
 
+
+                if (hasDrawing) {
+                    const viewDrawingBtn = row.querySelector(".view-drawing-link");
+                    if (viewDrawingBtn) {
+                        viewDrawingBtn.addEventListener("click", () => {
+                            openImageLightbox(data.drawingImage, data.drawingName || title);
+                        });
+                    }
+                }
 
                 requirementsTable.appendChild(
                     row

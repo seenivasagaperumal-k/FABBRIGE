@@ -19,6 +19,7 @@ import {
     getCategoryIcon,
     getCategoryImage
 } from "./categories.js";
+import { isSafeImageDataUrl, openImageLightbox } from "./image-base64.js";
 
 // =====================================================
 // DOM ELEMENTS
@@ -52,6 +53,10 @@ const modalDescription = document.getElementById("modalDescription");
 const modalQuantity = document.getElementById("modalQuantity");
 const modalBudget = document.getElementById("modalBudget");
 const modalDeadline = document.getElementById("modalDeadline");
+const modalDrawingBox = document.getElementById("modalDrawingBox");
+const modalDrawingImg = document.getElementById("modalDrawingImg");
+const modalDrawingName = document.getElementById("modalDrawingName");
+const modalDrawingZoomBtn = document.getElementById("modalDrawingZoomBtn");
 
 // =====================================================
 // STATE
@@ -121,7 +126,9 @@ async function loadRequirements() {
                 deadline: data.deadline || "Not specified",
                 status: data.status || "Pending",
                 companyName: companyName,
-                createdAt: data.createdAt || ""
+                createdAt: data.createdAt || "",
+                drawingImage: data.drawingImage || "",
+                drawingName: data.drawingName || ""
             });
         }
 
@@ -589,6 +596,12 @@ function displayRequirements(list) {
                 const subcategoryBadgeHtml = item.subcategory
                     ? `<span class="req-subcategory-badge">${escapeHTML(item.subcategory)}</span>`
                     : "";
+                const hasDrawing = isSafeImageDataUrl(item.drawingImage);
+                const drawingThumbHtml = hasDrawing
+                    ? `<div class="req-drawing-thumb-wrap" title="Click to view full image">
+                            <img src="${item.drawingImage}" alt="${escapeHTML(item.drawingName || item.title)}" class="req-drawing-thumb" loading="lazy">
+                       </div>`
+                    : "";
 
                 card.innerHTML = `
                     <div class="req-card-top">
@@ -600,6 +613,8 @@ function displayRequirements(list) {
                         </div>
                         <span class="req-status-badge">${escapeHTML(item.status || "Pending")}</span>
                     </div>
+
+                    ${drawingThumbHtml}
 
                     <h2 class="req-title" title="${escapeHTML(item.title)}">
                         ${escapeHTML(item.title)}
@@ -635,6 +650,17 @@ function displayRequirements(list) {
                         </button>
                     </div>
                 `;
+
+                // Thumbnail Lightbox Handler
+                if (hasDrawing) {
+                    const thumbWrap = card.querySelector(".req-drawing-thumb-wrap");
+                    if (thumbWrap) {
+                        thumbWrap.addEventListener("click", (e) => {
+                            e.stopPropagation();
+                            openImageLightbox(item.drawingImage, item.drawingName || item.title);
+                        });
+                    }
+                }
 
                 // View Details Button Handler
                 const viewBtn = card.querySelector(".view-btn");
@@ -678,6 +704,26 @@ function showDetails(item) {
     if (modalQuantity) modalQuantity.textContent = item.quantity;
     if (modalBudget) modalBudget.textContent = item.budget;
     if (modalDeadline) modalDeadline.textContent = item.deadline;
+
+    if (modalDrawingBox && modalDrawingImg) {
+        if (isSafeImageDataUrl(item.drawingImage)) {
+            const label = item.drawingName || item.title || "Drawing / Image";
+            modalDrawingImg.src = item.drawingImage;
+            modalDrawingImg.alt = label;
+            modalDrawingImg.onclick = () => openImageLightbox(item.drawingImage, label);
+            if (modalDrawingName) modalDrawingName.textContent = label;
+            if (modalDrawingZoomBtn) {
+                modalDrawingZoomBtn.onclick = () => openImageLightbox(item.drawingImage, label);
+            }
+            modalDrawingBox.style.display = "flex";
+        } else {
+            modalDrawingImg.src = "";
+            modalDrawingImg.onclick = null;
+            if (modalDrawingName) modalDrawingName.textContent = "";
+            if (modalDrawingZoomBtn) modalDrawingZoomBtn.onclick = null;
+            modalDrawingBox.style.display = "none";
+        }
+    }
 
     if (modal) {
         modal.style.display = "flex";

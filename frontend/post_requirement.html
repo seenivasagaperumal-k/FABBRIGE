@@ -138,9 +138,19 @@
 
                 <div class="input-group">
 
-                    <label>Upload Drawing / Image</label>
+                    <label for="drawing">Upload Drawing / Image</label>
 
-                    <input type="file" id="drawing">
+                    <input type="file" id="drawing" accept="image/png,image/jpeg,image/webp,image/gif">
+                    <span class="file-helper-text">JPG, PNG, WebP or GIF (max 5 MB, auto-compressed)</span>
+
+                    <div id="drawingPreview" class="drawing-preview" style="display: none;">
+                        <img id="drawingPreviewImg" src="" alt="Drawing Preview">
+                        <div class="drawing-preview-info">
+                            <span id="drawingFileName" class="drawing-file-name"></span>
+                            <span id="drawingFileSize" class="drawing-file-size"></span>
+                        </div>
+                        <button type="button" id="removeDrawingBtn" class="remove-drawing-btn">Remove</button>
+                    </div>
 
                 </div>
 
