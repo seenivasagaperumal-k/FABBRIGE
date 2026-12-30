@@ -282,6 +282,50 @@
 
 
 
+            <!-- PRODUCT IMAGE (BASE64) -->
+
+            <div class="form-group">
+
+                <label for="productImage">
+                    Product Image <span class="optional-label">(Optional)</span>
+                </label>
+
+                <input
+                    type="file"
+                    id="productImage"
+                    accept="image/png,image/jpeg,image/webp,image/gif"
+                >
+                <span class="product-image-helper">
+                    JPG, PNG, WebP or GIF (max 5 MB, auto-compressed)
+                </span>
+
+                <div
+                    id="productImagePreview"
+                    class="product-image-preview"
+                    style="display: none;"
+                >
+                    <img
+                        id="productImagePreviewImg"
+                        src=""
+                        alt="Product Image Preview"
+                    >
+                    <div class="product-image-preview-info">
+                        <span id="productImageName" class="product-image-name"></span>
+                        <span id="productImageSize" class="product-image-size"></span>
+                    </div>
+                    <button
+                        type="button"
+                        id="removeProductImageBtn"
+                        class="remove-product-image-btn"
+                    >
+                        Remove
+                    </button>
+                </div>
+
+            </div>
+
+
+
             <!-- FORM ACTIONS -->
 
             <div class="form-actions">

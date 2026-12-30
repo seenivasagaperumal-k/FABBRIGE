@@ -9,6 +9,7 @@ import {
     getDocs
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
 import { extractSpecializations } from "./categories.js";
+import { isSafeImageDataUrl, openImageLightbox } from "./image-base64.js";
 
 
 // ==================================================
@@ -279,7 +280,14 @@ async function loadProducts() {
                     "product-card";
 
 
+                const hasProductImage = isSafeImageDataUrl(product.productImage);
+                const productImageHtml = hasProductImage
+                    ? `<div class="company-product-image-wrap" style="width:100%;height:160px;margin-bottom:12px;border-radius:8px;overflow:hidden;border:1px solid #e2e8f0;background:#f8fafc;cursor:pointer;" title="Click to view full size"><img src="${product.productImage}" alt="${safe(product.productName || "Product")}" style="width:100%;height:100%;object-fit:cover;display:block;"></div>`
+                    : "";
+
                 card.innerHTML = `
+
+                    ${productImageHtml}
 
                     <h3>
                         📦 ${safe(
@@ -330,6 +338,15 @@ async function loadProducts() {
 
                 `;
 
+
+                if (hasProductImage) {
+                    const imgWrap = card.querySelector(".company-product-image-wrap");
+                    if (imgWrap) {
+                        imgWrap.addEventListener("click", () => {
+                            openImageLightbox(product.productImage, product.productImageName || product.productName || "Product Image");
+                        });
+                    }
+                }
 
                 productsContainer.appendChild(
                     card

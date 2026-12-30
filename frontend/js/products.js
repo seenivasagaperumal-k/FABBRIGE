@@ -12,10 +12,18 @@ import {
     getDoc,
     updateDoc,
     deleteDoc,
+    deleteField,
     serverTimestamp,
     query,
     where
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
+
+import {
+    convertImageToBase64,
+    formatFileSize,
+    isSafeImageDataUrl,
+    openImageLightbox
+} from "./image-base64.js";
 
 
 // ==========================================
@@ -64,12 +72,108 @@ const price =
 const quantity =
     document.getElementById("quantity");
 
+const productImageInput =
+    document.getElementById("productImage");
+
+const productImagePreview =
+    document.getElementById("productImagePreview");
+
+const productImagePreviewImg =
+    document.getElementById("productImagePreviewImg");
+
+const productImageName =
+    document.getElementById("productImageName");
+
+const productImageSize =
+    document.getElementById("productImageSize");
+
+const removeProductImageBtn =
+    document.getElementById("removeProductImageBtn");
+
 
 // ==========================================
 // EDIT MODE
 // ==========================================
 
 let editingProductId = null;
+let selectedProductImageData = null;
+let removeExistingProductImage = false;
+const productImagesMap = new Map();
+
+function resetProductImagePreview() {
+    selectedProductImageData = null;
+    removeExistingProductImage = false;
+    if (productImageInput) productImageInput.value = "";
+    if (productImagePreview) productImagePreview.style.display = "none";
+    if (productImagePreviewImg) {
+        productImagePreviewImg.src = "";
+        productImagePreviewImg.style.display = "block";
+    }
+    if (productImageName) productImageName.textContent = "";
+    if (productImageSize) productImageSize.textContent = "";
+}
+
+if (productImageInput) {
+    productImageInput.addEventListener("change", async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) {
+            selectedProductImageData = null;
+            if (!editingProductId) {
+                resetProductImagePreview();
+            }
+            return;
+        }
+
+        try {
+            if (productImagePreview) productImagePreview.style.display = "flex";
+            if (productImagePreviewImg) productImagePreviewImg.style.display = "none";
+            if (productImageName) productImageName.textContent = "Processing image...";
+            if (productImageSize) productImageSize.textContent = "";
+
+            const converted = await convertImageToBase64(file);
+            selectedProductImageData = converted;
+            removeExistingProductImage = false;
+
+            if (productImagePreviewImg) {
+                productImagePreviewImg.src = converted.base64;
+                productImagePreviewImg.style.display = "block";
+            }
+            if (productImageName) productImageName.textContent = converted.name;
+            if (productImageSize) {
+                productImageSize.textContent =
+                    converted.compressedSize < converted.originalSize
+                        ? `${formatFileSize(converted.compressedSize)} (compressed from ${formatFileSize(converted.originalSize)})`
+                        : formatFileSize(converted.compressedSize);
+            }
+        } catch (err) {
+            console.error("Product image conversion error:", err);
+            alert(err.message || "Could not process the selected image.");
+            resetProductImagePreview();
+        }
+    });
+}
+
+if (removeProductImageBtn) {
+    removeProductImageBtn.addEventListener("click", () => {
+        const wasEditing = Boolean(editingProductId);
+        resetProductImagePreview();
+        if (wasEditing) {
+            removeExistingProductImage = true;
+        }
+    });
+}
+
+if (productsList) {
+    productsList.addEventListener("click", (e) => {
+        const wrap = e.target.closest(".product-card-image-wrap");
+        if (!wrap) return;
+        const pid = wrap.dataset.productId;
+        const info = pid ? productImagesMap.get(pid) : null;
+        if (info && isSafeImageDataUrl(info.src)) {
+            openImageLightbox(info.src, info.title);
+        }
+    });
+}
 
 
 // ==========================================
@@ -105,6 +209,8 @@ function closeProductForm() {
     productFormCard.classList.add("hidden");
 
     productForm.reset();
+
+    resetProductImagePreview();
 
     editingProductId = null;
 
@@ -218,6 +324,7 @@ async function loadProducts(userId) {
 
 
         productsList.innerHTML = "";
+        productImagesMap.clear();
 
 
         // ==================================
@@ -280,10 +387,25 @@ async function loadProducts(userId) {
                 const data =
                     productDoc.data();
 
+                const hasProductImage = isSafeImageDataUrl(data.productImage);
+                if (hasProductImage) {
+                    productImagesMap.set(productDoc.id, {
+                        src: data.productImage,
+                        title: data.productImageName || data.productName || "Product Image"
+                    });
+                }
+
+                const productImageHtml = hasProductImage
+                    ? `<div class="product-card-image-wrap" data-product-id="${escapeHTML(productDoc.id)}" title="Click to view full size">
+                            <img src="${data.productImage}" alt="${escapeHTML(data.productName || "Product")}" class="product-card-image" loading="lazy">
+                       </div>`
+                    : "";
 
                 productsList.innerHTML += `
 
                     <div class="product-card">
+
+                        ${productImageHtml}
 
                         <h3>
                             ${
@@ -598,7 +720,21 @@ productForm.addEventListener(
                             quantityValue,
 
                         updatedAt:
-                            serverTimestamp()
+                            serverTimestamp(),
+
+                        ...(selectedProductImageData && selectedProductImageData.base64
+                            ? {
+                                productImage: selectedProductImageData.base64,
+                                productImageName: selectedProductImageData.name || "",
+                                productImageType: selectedProductImageData.type || ""
+                              }
+                            : removeExistingProductImage
+                                ? {
+                                    productImage: deleteField(),
+                                    productImageName: deleteField(),
+                                    productImageType: deleteField()
+                                  }
+                                : {})
 
                     }
                 );
@@ -652,7 +788,15 @@ productForm.addEventListener(
                         // TIME
 
                         createdAt:
-                            serverTimestamp()
+                            serverTimestamp(),
+
+                        ...(selectedProductImageData && selectedProductImageData.base64
+                            ? {
+                                productImage: selectedProductImageData.base64,
+                                productImageName: selectedProductImageData.name || "",
+                                productImageType: selectedProductImageData.type || ""
+                              }
+                            : {})
 
                     }
                 );
@@ -791,6 +935,23 @@ async function (productId) {
 
         quantity.value =
             data.quantity || "";
+
+        resetProductImagePreview();
+        if (isSafeImageDataUrl(data.productImage)) {
+            if (productImagePreviewImg) {
+                productImagePreviewImg.src = data.productImage;
+                productImagePreviewImg.style.display = "block";
+            }
+            if (productImageName) {
+                productImageName.textContent = data.productImageName || "Current product image";
+            }
+            if (productImageSize) {
+                productImageSize.textContent = "Saved (Base64)";
+            }
+            if (productImagePreview) {
+                productImagePreview.style.display = "flex";
+            }
+        }
 
 
         // ==================================
